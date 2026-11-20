@@ -120,4 +120,24 @@ class HackathonTest {
 
         assertEquals(1, notifiche.get());
     }
+
+    @Test
+    void notifyAggiuntaMentoreNonNotificaConListaVuota() {
+        AtomicInteger notifiche = new AtomicInteger();
+        hackathon.subscribe(context -> notifiche.incrementAndGet());
+
+        hackathon.notifyAggiuntaMentore(List.of());
+
+        assertEquals(0, notifiche.get());
+    }
+
+    @Test
+    void notifyAggiuntaMentoreNonNotificaConListaNull() {
+        AtomicInteger notifiche = new AtomicInteger();
+        hackathon.subscribe(context -> notifiche.incrementAndGet());
+
+        hackathon.notifyAggiuntaMentore(null);
+
+        assertEquals(0, notifiche.get());
+    }
 }

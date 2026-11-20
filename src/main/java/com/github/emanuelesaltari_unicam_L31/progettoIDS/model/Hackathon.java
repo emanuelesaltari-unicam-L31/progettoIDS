@@ -191,6 +191,9 @@ public class Hackathon {
     }
 
     public void notifyAggiuntaMentore(List<Mentore> mentori) {
+        if (mentori == null || mentori.isEmpty()) {
+            return;
+        }
         notifySubscribers();
     }
 
