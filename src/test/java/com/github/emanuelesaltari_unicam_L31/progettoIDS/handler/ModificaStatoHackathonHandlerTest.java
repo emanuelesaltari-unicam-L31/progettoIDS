@@ -70,6 +70,7 @@ class ModificaStatoHackathonHandlerTest {
         EsitoDTO esito = handler.avanzaStato(hackathon);
 
         assertTrue(esito.isSuccesso());
+        assertEquals("Stato dell'hackathon aggiornato", esito.getMessaggio());
         assertEquals(StatoHackathon.CORSO, hackathon.getStato());
         assertEquals(1, notifiche.get());
     }
@@ -83,6 +84,7 @@ class ModificaStatoHackathonHandlerTest {
         EsitoDTO esito = handler.avanzaStato(hackathon);
 
         assertFalse(esito.isSuccesso());
+        assertEquals("Hackathon già concluso", esito.getMessaggio());
         assertEquals(StatoHackathon.CONCLUSO, hackathon.getStato());
         assertEquals(0, notifiche.get());
     }
@@ -94,6 +96,26 @@ class ModificaStatoHackathonHandlerTest {
         EsitoDTO esito = handler.avanzaStato(hackathon);
 
         assertFalse(esito.isSuccesso());
+        assertEquals("Team vincitore non proclamato", esito.getMessaggio());
         assertEquals(StatoHackathon.VALUTAZIONE, hackathon.getStato());
+    }
+
+    @Test
+    void nonAvanzaUnHackathonSenzaStato() {
+        Hackathon senzaStato = new Hackathon();
+
+        EsitoDTO esito = handler.avanzaStato(senzaStato);
+
+        assertFalse(esito.isSuccesso());
+        assertEquals("Stato dell'hackathon non avanzabile", esito.getMessaggio());
+        assertNull(senzaStato.getStato());
+    }
+
+    @Test
+    void nonAvanzaUnHackathonNullo() {
+        EsitoDTO esito = handler.avanzaStato(null);
+
+        assertFalse(esito.isSuccesso());
+        assertEquals("Hackathon non valido", esito.getMessaggio());
     }
 }

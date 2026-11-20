@@ -38,7 +38,21 @@ public class ModificaStatoHackathonHandler {
     }
 
     public EsitoDTO avanzaStato(Hackathon hackathon) {
-        if (hackathon == null || !hackathon.avanzaStato()) {
+        if (hackathon == null) {
+            return new EsitoDTO(false, "Hackathon non valido");
+        }
+
+        if (!hackathon.avanzaStato()) {
+            if (hackathon.getStato() == StatoHackathon.CONCLUSO) {
+                return new EsitoDTO(false, "Hackathon già concluso");
+            }
+            StatoHackathon statoSuccessivo = hackathon.getStatoSuccessivo();
+            if (statoSuccessivo == null) {
+                return new EsitoDTO(false, "Stato dell'hackathon non avanzabile");
+            }
+            if (statoSuccessivo == StatoHackathon.CONCLUSO && hackathon.getTeamVincitore() == null) {
+                return new EsitoDTO(false, "Team vincitore non proclamato");
+            }
             return new EsitoDTO(false, "Operazione non valida");
         }
 
