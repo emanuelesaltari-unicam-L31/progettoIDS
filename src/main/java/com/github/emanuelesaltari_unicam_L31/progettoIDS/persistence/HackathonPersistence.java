@@ -14,5 +14,7 @@ public interface HackathonPersistence {
 
     List<Hackathon> getHackathonStaff(Staff staff);
 
+    boolean isStaffAssegnato(int idHackathon, int idStaff);
+
     void salvaHackathon(Hackathon hackathon);
 }

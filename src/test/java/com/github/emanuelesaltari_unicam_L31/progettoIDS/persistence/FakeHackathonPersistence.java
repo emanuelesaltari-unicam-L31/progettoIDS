@@ -1,6 +1,7 @@
 package com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence;
 
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Hackathon;
+import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Mentore;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Organizzatore;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Staff;
 
@@ -44,6 +45,28 @@ public class FakeHackathonPersistence implements HackathonPersistence {
             }
         }
         return risultato;
+    }
+
+    @Override
+    public boolean isStaffAssegnato(int idHackathon, int idStaff) {
+        Hackathon hackathon = ottieniHackathon(idHackathon);
+        if (hackathon == null) {
+            return false;
+        }
+        if (stessoStaff(hackathon.getOrganizzatore(), idStaff)
+                || stessoStaff(hackathon.getGiudice(), idStaff)) {
+            return true;
+        }
+        for (Mentore mentore : hackathon.getMentori()) {
+            if (stessoStaff(mentore, idStaff)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean stessoStaff(Staff staff, int idStaff) {
+        return staff != null && staff.getId() == idStaff;
     }
 
     @Override

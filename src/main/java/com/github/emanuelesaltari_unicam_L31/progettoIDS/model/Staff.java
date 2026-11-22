@@ -6,6 +6,7 @@ import java.util.List;
 
 public abstract class Staff implements Subscriber {
 
+    private int id;
     private final List<Hackathon> hackathon = new ArrayList<>();
     private final String username;
     private final String password;
@@ -18,6 +19,14 @@ public abstract class Staff implements Subscriber {
     @Override
     public void update(Hackathon context) {
         addHackathon(context);
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public List<Hackathon> getHackathon() {
