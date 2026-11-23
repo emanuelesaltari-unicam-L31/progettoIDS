@@ -1,5 +1,6 @@
 package com.github.emanuelesaltari_unicam_L31.progettoIDS.handler;
 
+import com.github.emanuelesaltari_unicam_L31.progettoIDS.boundary.IVisualizzaSottomissioni;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.dto.SottomissioneDTO;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Giudice;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Hackathon;
@@ -17,6 +18,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class VisualizzaSottomissioniHandlerTest {
 
@@ -81,6 +83,60 @@ class VisualizzaSottomissioniHandlerTest {
         salvaSottomissione("Progetto Alpha");
 
         List<SottomissioneDTO> risultato = handler.richiediSottomissioni(mentore.getId(), hackathon.getId());
+
+        assertEquals(1, risultato.size());
+        assertEquals("Progetto Alpha", risultato.get(0).getDati());
+    }
+
+    @Test
+    void unoStaffNonAssegnatoNonVisualizzaLeSottomissioni() {
+        salvaSottomissione("Progetto Alpha");
+        Mentore altroMentore = new Mentore("altro-mentore", "password");
+        altroMentore.setId(99);
+
+        List<SottomissioneDTO> risultato = handler.richiediSottomissioni(
+                altroMentore.getId(), hackathon.getId());
+
+        assertTrue(risultato.isEmpty());
+    }
+
+    @Test
+    void unHackathonDiversoNonEsponeLeSottomissioni() {
+        salvaSottomissione("Progetto Alpha");
+
+        List<SottomissioneDTO> risultato = handler.richiediSottomissioni(
+                organizzatore.getId(), hackathon.getId() + 1);
+
+        assertTrue(risultato.isEmpty());
+    }
+
+    @Test
+    void nessunaSottomissioneRestituisceListaVuota() {
+        assertTrue(handler.richiediSottomissioni(organizzatore.getId(), hackathon.getId()).isEmpty());
+    }
+
+    @Test
+    void laSottomissioneValutataEsponePunteggioEGiudizio() {
+        Sottomissione sottomissione = new Sottomissione("Progetto Alpha", team, hackathon);
+        sottomissione.setPunteggio(8);
+        sottomissione.setGiudizio("Ottimo lavoro");
+        sottomissionePersistence.salva(sottomissione);
+
+        List<SottomissioneDTO> risultato = handler.richiediSottomissioni(
+                giudice.getId(), hackathon.getId());
+
+        assertEquals(1, risultato.size());
+        assertEquals(8, risultato.get(0).getPunteggio());
+        assertEquals("Ottimo lavoro", risultato.get(0).getGiudizio());
+    }
+
+    @Test
+    void laBoundaryDelegaAllHandler() {
+        salvaSottomissione("Progetto Alpha");
+        IVisualizzaSottomissioni boundary = new IVisualizzaSottomissioni(handler);
+
+        List<SottomissioneDTO> risultato = boundary.visualizzaSottomissioni(
+                organizzatore.getId(), hackathon.getId());
 
         assertEquals(1, risultato.size());
         assertEquals("Progetto Alpha", risultato.get(0).getDati());
