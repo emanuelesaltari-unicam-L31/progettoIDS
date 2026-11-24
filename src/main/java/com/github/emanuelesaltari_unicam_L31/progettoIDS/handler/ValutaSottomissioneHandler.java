@@ -17,6 +17,9 @@ public class ValutaSottomissioneHandler {
         if (!valutazioneValida(punteggio, giudizio)) {
             return new EsitoDTO(false, "Valutazione non valida");
         }
+        if (sottomissione.isValutata()) {
+            return new EsitoDTO(false, "Valutazione già presente");
+        }
         sottomissione.setPunteggio(punteggio);
         sottomissione.setGiudizio(giudizio);
         sottomissionePersistence.aggiornaSottomissione(sottomissione);
