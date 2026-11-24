@@ -14,9 +14,17 @@ public class ValutaSottomissioneHandler {
 
     public EsitoDTO valutaSottomissione(int idSottomissione, int punteggio, String giudizio) {
         Sottomissione sottomissione = sottomissionePersistence.ottieniSottomissione(idSottomissione);
+        if (!valutazioneValida(punteggio, giudizio)) {
+            return new EsitoDTO(false, "Valutazione non valida");
+        }
         sottomissione.setPunteggio(punteggio);
         sottomissione.setGiudizio(giudizio);
         sottomissionePersistence.aggiornaSottomissione(sottomissione);
         return new EsitoDTO(true, "Valutazione registrata");
+    }
+
+    private boolean valutazioneValida(int punteggio, String giudizio) {
+        return punteggio >= 0 && punteggio <= 10
+                && giudizio != null && !giudizio.isBlank();
     }
 }
