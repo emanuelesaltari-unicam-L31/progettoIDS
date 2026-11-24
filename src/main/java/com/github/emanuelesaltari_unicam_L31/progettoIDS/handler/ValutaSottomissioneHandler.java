@@ -14,6 +14,9 @@ public class ValutaSottomissioneHandler {
 
     public EsitoDTO valutaSottomissione(int idSottomissione, int punteggio, String giudizio) {
         Sottomissione sottomissione = sottomissionePersistence.ottieniSottomissione(idSottomissione);
+        if (sottomissione == null) {
+            return new EsitoDTO(false, "Sottomissione non trovata");
+        }
         if (!valutazioneValida(punteggio, giudizio)) {
             return new EsitoDTO(false, "Valutazione non valida");
         }
