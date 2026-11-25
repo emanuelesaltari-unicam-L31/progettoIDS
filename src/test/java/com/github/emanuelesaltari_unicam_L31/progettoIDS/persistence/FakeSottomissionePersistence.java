@@ -9,6 +9,7 @@ public class FakeSottomissionePersistence implements SottomissionePersistence {
 
     private final List<Sottomissione> sottomissioni = new ArrayList<>();
     private int prossimoId = 1;
+    private int aggiornamenti;
 
     @Override
     public Sottomissione ottieniSottomissione(int idSottomissione) {
@@ -34,7 +35,11 @@ public class FakeSottomissionePersistence implements SottomissionePersistence {
 
     @Override
     public void aggiornaSottomissione(Sottomissione sottomissione) {
-        // Le istanze sono condivise in memoria: non serve copiare lo stato.
+        aggiornamenti++;
+    }
+
+    public int getAggiornamenti() {
+        return aggiornamenti;
     }
 
     public void salva(Sottomissione sottomissione) {
