@@ -17,4 +17,6 @@ public interface HackathonPersistence {
     boolean isStaffAssegnato(int idHackathon, int idStaff);
 
     void salvaHackathon(Hackathon hackathon);
+
+    void aggiornaHackathon(Hackathon hackathon);
 }

@@ -12,6 +12,7 @@ public class FakeHackathonPersistence implements HackathonPersistence {
 
     private final List<Hackathon> hackathons = new ArrayList<>();
     private int prossimoId = 1;
+    private int aggiornamenti;
 
     @Override
     public List<Hackathon> ottieniHackathon(Organizzatore organizzatore) {
@@ -77,6 +78,15 @@ public class FakeHackathonPersistence implements HackathonPersistence {
         if (!hackathons.contains(hackathon)) {
             hackathons.add(hackathon);
         }
+    }
+
+    @Override
+    public void aggiornaHackathon(Hackathon hackathon) {
+        aggiornamenti++;
+    }
+
+    public int getAggiornamenti() {
+        return aggiornamenti;
     }
 
     public List<Hackathon> tutti() {
