@@ -100,6 +100,18 @@ public class Hackathon {
         return teamVincitore;
     }
 
+    public void setTeamVincitore(Team team) {
+        this.teamVincitore = team;
+    }
+
+    public void removeTeamVincitore() {
+        this.teamVincitore = null;
+    }
+
+    public void notifyVincitore() {
+        notifySubscribers();
+    }
+
     public void impostaStato(StatoHackathon stato) {
         this.stato = stato;
     }
