@@ -16,8 +16,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ProclamaVincitoreHandlerTest {
@@ -72,5 +75,80 @@ class ProclamaVincitoreHandlerTest {
 
         assertTrue(esito.isSuccesso());
         assertEquals(team, hackathon.getTeamVincitore());
+    }
+
+    @Test
+    void nonProclamaSeLoStatoNonEValutazione() {
+        hackathon.impostaStato(StatoHackathon.CORSO);
+
+        EsitoDTO esito = handler.proclamaVincitore(hackathon.getId(), team.getId());
+
+        assertFalse(esito.isSuccesso());
+        assertEquals("Hackathon non proclamabile", esito.getMessaggio());
+        assertNull(hackathon.getTeamVincitore());
+        assertEquals(0, hackathonPersistence.getAggiornamenti());
+    }
+
+    @Test
+    void nonProclamaSeEsisteGiaUnVincitore() {
+        Team altroTeam = new Team("Team Beta");
+        teamPersistence.salva(altroTeam);
+        hackathon.setTeamVincitore(altroTeam);
+
+        EsitoDTO esito = handler.proclamaVincitore(hackathon.getId(), team.getId());
+
+        assertFalse(esito.isSuccesso());
+        assertEquals("Hackathon non proclamabile", esito.getMessaggio());
+        assertEquals(altroTeam, hackathon.getTeamVincitore());
+        assertEquals(0, hackathonPersistence.getAggiornamenti());
+    }
+
+    @Test
+    void nonProclamaUnHackathonInesistente() {
+        EsitoDTO esito = handler.proclamaVincitore(hackathon.getId() + 100, team.getId());
+
+        assertFalse(esito.isSuccesso());
+        assertEquals("Hackathon non proclamabile", esito.getMessaggio());
+        assertEquals(0, hackathonPersistence.getAggiornamenti());
+    }
+
+    @Test
+    void nonProclamaUnTeamInesistente() {
+        EsitoDTO esito = handler.proclamaVincitore(hackathon.getId(), team.getId() + 100);
+
+        assertFalse(esito.isSuccesso());
+        assertEquals("Team non trovato", esito.getMessaggio());
+        assertNull(hackathon.getTeamVincitore());
+        assertEquals(0, hackathonPersistence.getAggiornamenti());
+    }
+
+    @Test
+    void pagamentoFallitoRimuoveIlVincitore() {
+        PaymentService servizioFallito = new PaymentService() {
+            @Override
+            public String processPayment(Object dati) {
+                return null;
+            }
+        };
+        ProclamaVincitoreHandler handlerFallito = new ProclamaVincitoreHandler(
+                hackathonPersistence, teamPersistence, new PaymentAdapter(servizioFallito));
+
+        EsitoDTO esito = handlerFallito.proclamaVincitore(hackathon.getId(), team.getId());
+
+        assertFalse(esito.isSuccesso());
+        assertEquals("Pagamento non riuscito", esito.getMessaggio());
+        assertNull(hackathon.getTeamVincitore());
+        assertEquals(2, hackathonPersistence.getAggiornamenti());
+    }
+
+    @Test
+    void notificaGliObserverDopoLaProclamazione() {
+        AtomicInteger notifiche = new AtomicInteger();
+        hackathon.subscribe(context -> notifiche.incrementAndGet());
+
+        EsitoDTO esito = handler.proclamaVincitore(hackathon.getId(), team.getId());
+
+        assertTrue(esito.isSuccesso());
+        assertEquals(1, notifiche.get());
     }
 }
