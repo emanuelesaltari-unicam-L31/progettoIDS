@@ -1,5 +1,6 @@
 package com.github.emanuelesaltari_unicam_L31.progettoIDS.handler;
 
+import com.github.emanuelesaltari_unicam_L31.progettoIDS.boundary.IVisualizzaRichiesteSupporto;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.dto.RichiestaSupportoDTO;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Giudice;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Hackathon;
@@ -16,6 +17,8 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class VisualizzaRichiesteSupportoHandlerTest {
 
@@ -65,5 +68,79 @@ class VisualizzaRichiesteSupportoHandlerTest {
         assertEquals("Serve aiuto con l'API", dto.getMessaggio());
         assertEquals("Team Alpha", dto.getTeamNome());
         assertEquals("CALL-1", dto.getIdCall());
+    }
+
+    @Test
+    void loStaffNonAssegnatoNonVisualizzaLeRichieste() {
+        richiestaSupportoPersistence.salva(
+                new RichiestaSupporto("Serve aiuto con l'API", team, hackathon));
+        Mentore altroMentore = new Mentore("altro-mentore", "password");
+        altroMentore.setId(99);
+
+        List<RichiestaSupportoDTO> risultato = handler.richiediRichiesteSupporto(
+                altroMentore.getId(), hackathon.getId());
+
+        assertTrue(risultato.isEmpty());
+    }
+
+    @Test
+    void unHackathonDiversoNonEsponeLeRichieste() {
+        richiestaSupportoPersistence.salva(
+                new RichiestaSupporto("Serve aiuto con l'API", team, hackathon));
+
+        List<RichiestaSupportoDTO> risultato = handler.richiediRichiesteSupporto(
+                mentore.getId(), hackathon.getId() + 100);
+
+        assertTrue(risultato.isEmpty());
+    }
+
+    @Test
+    void nessunaRichiestaRestituisceListaVuota() {
+        assertTrue(handler.richiediRichiesteSupporto(mentore.getId(), hackathon.getId()).isEmpty());
+    }
+
+    @Test
+    void leRichiesteDiAltriHackathonNonSonoVisibili() {
+        Hackathon altroHackathon = new Hackathon();
+        altroHackathon.impostaNome("Altro Hackathon");
+        altroHackathon.impostaStato(StatoHackathon.CORSO);
+        altroHackathon.impostaStaff(organizzatore, new Giudice("altro-giudice", "password"),
+                List.of(mentore));
+        hackathonPersistence.salvaHackathon(altroHackathon);
+
+        richiestaSupportoPersistence.salva(
+                new RichiestaSupporto("Richiesta dell'altro hackathon", team, altroHackathon));
+        richiestaSupportoPersistence.salva(
+                new RichiestaSupporto("Richiesta dell'hackathon corrente", team, hackathon));
+
+        List<RichiestaSupportoDTO> risultato = handler.richiediRichiesteSupporto(
+                mentore.getId(), hackathon.getId());
+
+        assertEquals(1, risultato.size());
+        assertEquals("Richiesta dell'hackathon corrente", risultato.get(0).getMessaggio());
+    }
+
+    @Test
+    void laRichiestaSenzaCallHaIdCallNull() {
+        richiestaSupportoPersistence.salva(
+                new RichiestaSupporto("Serve aiuto con l'API", team, hackathon));
+
+        List<RichiestaSupportoDTO> risultato = handler.richiediRichiesteSupporto(
+                mentore.getId(), hackathon.getId());
+
+        assertNull(risultato.get(0).getIdCall());
+    }
+
+    @Test
+    void laBoundaryDelegaAllHandler() {
+        richiestaSupportoPersistence.salva(
+                new RichiestaSupporto("Serve aiuto con l'API", team, hackathon));
+        IVisualizzaRichiesteSupporto boundary = new IVisualizzaRichiesteSupporto(handler);
+
+        List<RichiestaSupportoDTO> risultato = boundary.visualizzaRichiesteSupporto(
+                mentore.getId(), hackathon.getId());
+
+        assertEquals(1, risultato.size());
+        assertEquals("Serve aiuto con l'API", risultato.get(0).getMessaggio());
     }
 }
