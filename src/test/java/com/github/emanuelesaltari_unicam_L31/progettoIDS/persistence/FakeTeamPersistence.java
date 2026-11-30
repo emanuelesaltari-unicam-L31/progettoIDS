@@ -1,5 +1,6 @@
 package com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence;
 
+import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Hackathon;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Team;
 
 import java.util.ArrayList;
@@ -8,6 +9,7 @@ import java.util.List;
 public class FakeTeamPersistence implements TeamPersistence {
 
     private final List<Team> teams = new ArrayList<>();
+    private final List<String> partecipazioni = new ArrayList<>();
     private int prossimoId = 1;
 
     @Override
@@ -20,12 +22,24 @@ public class FakeTeamPersistence implements TeamPersistence {
         return null;
     }
 
+    @Override
+    public boolean isTeamPartecipante(int idTeam, int idHackathon) {
+        return partecipazioni.contains(idTeam + ":" + idHackathon);
+    }
+
     public void salva(Team team) {
         if (team.getId() == 0) {
             team.setId(prossimoId++);
         }
         if (!teams.contains(team)) {
             teams.add(team);
+        }
+    }
+
+    public void aggiungiPartecipazione(Team team, Hackathon hackathon) {
+        String chiave = team.getId() + ":" + hackathon.getId();
+        if (!partecipazioni.contains(chiave)) {
+            partecipazioni.add(chiave);
         }
     }
 
