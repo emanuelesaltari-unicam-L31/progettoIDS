@@ -16,8 +16,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SegnalaTeamHandlerTest {
@@ -79,5 +82,85 @@ class SegnalaTeamHandlerTest {
 
         assertTrue(esito.isSuccesso());
         assertEquals(1, segnalazioneTeamPersistence.tutti().size());
+    }
+
+    @Test
+    void unTeamNonPartecipanteNonVieneSegnalato() {
+        Team altroTeam = new Team("Team Beta");
+        teamPersistence.salva(altroTeam);
+
+        EsitoDTO esito = handler.segnalaTeam(
+                hackathon.getId(), altroTeam.getId(), "Violazione del regolamento");
+
+        assertFalse(esito.isSuccesso());
+        assertEquals("Team non partecipa all'hackathon", esito.getMessaggio());
+        assertTrue(segnalazioneTeamPersistence.tutti().isEmpty());
+    }
+
+    @Test
+    void motivazioneVuotaNonVieneSegnalata() {
+        EsitoDTO esito = handler.segnalaTeam(hackathon.getId(), team.getId(), " ");
+
+        assertFalse(esito.isSuccesso());
+        assertEquals("Motivazione non valida", esito.getMessaggio());
+        assertTrue(segnalazioneTeamPersistence.tutti().isEmpty());
+    }
+
+    @Test
+    void motivazioneNullaNonVieneSegnalata() {
+        EsitoDTO esito = handler.segnalaTeam(hackathon.getId(), team.getId(), null);
+
+        assertFalse(esito.isSuccesso());
+        assertEquals("Motivazione non valida", esito.getMessaggio());
+        assertTrue(segnalazioneTeamPersistence.tutti().isEmpty());
+    }
+
+    @Test
+    void unaSegnalazioneGiaPresenteNonVieneDuplicata() {
+        handler.segnalaTeam(hackathon.getId(), team.getId(), "Prima violazione");
+
+        EsitoDTO esito = handler.segnalaTeam(
+                hackathon.getId(), team.getId(), "Seconda violazione");
+
+        assertFalse(esito.isSuccesso());
+        assertEquals("Segnalazione già presente", esito.getMessaggio());
+        assertEquals(1, segnalazioneTeamPersistence.tutti().size());
+    }
+
+    @Test
+    void unHackathonInesistenteNonVieneSegnalato() {
+        EsitoDTO esito = handler.segnalaTeam(
+                hackathon.getId() + 100, team.getId(), "Violazione del regolamento");
+
+        assertFalse(esito.isSuccesso());
+        assertEquals("Team non partecipa all'hackathon", esito.getMessaggio());
+        assertTrue(segnalazioneTeamPersistence.tutti().isEmpty());
+    }
+
+    @Test
+    void unTeamInesistenteNonVieneSegnalato() {
+        EsitoDTO esito = handler.segnalaTeam(
+                hackathon.getId(), team.getId() + 100, "Violazione del regolamento");
+
+        assertFalse(esito.isSuccesso());
+        assertEquals("Team non partecipa all'hackathon", esito.getMessaggio());
+        assertTrue(segnalazioneTeamPersistence.tutti().isEmpty());
+    }
+
+    @Test
+    void notificaGliObserverConLhackathonCorretto() {
+        AtomicInteger notifiche = new AtomicInteger();
+        AtomicReference<Hackathon> contesto = new AtomicReference<>();
+        team.subscribe(hackathon -> {
+            notifiche.incrementAndGet();
+            contesto.set(hackathon);
+        });
+
+        EsitoDTO esito = handler.segnalaTeam(
+                hackathon.getId(), team.getId(), "Violazione del regolamento");
+
+        assertTrue(esito.isSuccesso());
+        assertEquals(1, notifiche.get());
+        assertEquals(hackathon, contesto.get());
     }
 }
