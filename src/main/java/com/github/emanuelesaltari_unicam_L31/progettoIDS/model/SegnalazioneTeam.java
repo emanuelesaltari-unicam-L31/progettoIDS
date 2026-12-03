@@ -35,7 +35,7 @@ public class SegnalazioneTeam {
         return hackathon;
     }
 
-    public void compila(int idHackathon, int idTeam, String motivazione) {
+    public void compilaSegnalazione(int idHackathon, int idTeam, String motivazione) {
         if (hackathon == null || hackathon.getId() != idHackathon
                 || team == null || team.getId() != idTeam) {
             throw new IllegalArgumentException("Dati della segnalazione non coerenti");

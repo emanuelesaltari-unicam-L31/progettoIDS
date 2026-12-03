@@ -31,17 +31,17 @@ public class SegnalaTeamHandler {
             return new EsitoDTO(false, "Team non partecipa all'hackathon");
         }
 
+        if (segnalazioneTeamPersistence.ottieniSegnalazioneTeam(idHackathon, idTeam) != null) {
+            return new EsitoDTO(false, "Segnalazione già presente");
+        }
+
         Hackathon hackathon = hackathonPersistence.ottieniHackathon(idHackathon);
         if (hackathon == null) {
             return new EsitoDTO(false, "Hackathon non trovato");
         }
 
-        if (segnalazioneTeamPersistence.ottieniSegnalazioneTeam(idHackathon, idTeam) != null) {
-            return new EsitoDTO(false, "Segnalazione già presente");
-        }
-
         SegnalazioneTeam segnalazione = new SegnalazioneTeam(team, hackathon);
-        segnalazione.compila(idHackathon, idTeam, motivazione);
+        segnalazione.compilaSegnalazione(idHackathon, idTeam, motivazione);
         segnalazioneTeamPersistence.salvaSegnalazione(segnalazione);
         team.notifySegnalazione(hackathon);
 
