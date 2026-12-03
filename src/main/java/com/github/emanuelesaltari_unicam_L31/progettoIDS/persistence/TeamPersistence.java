@@ -6,5 +6,5 @@ public interface TeamPersistence {
 
     Team ottieniTeam(int idTeam);
 
-    boolean isTeamPartecipante(int idTeam, int idHackathon);
+    Team ottieniTeamPartecipante(int idTeam, int idHackathon);
 }

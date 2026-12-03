@@ -23,8 +23,11 @@ public class FakeTeamPersistence implements TeamPersistence {
     }
 
     @Override
-    public boolean isTeamPartecipante(int idTeam, int idHackathon) {
-        return partecipazioni.contains(idTeam + ":" + idHackathon);
+    public Team ottieniTeamPartecipante(int idTeam, int idHackathon) {
+        if (!partecipazioni.contains(idTeam + ":" + idHackathon)) {
+            return null;
+        }
+        return ottieniTeam(idTeam);
     }
 
     public void salva(Team team) {

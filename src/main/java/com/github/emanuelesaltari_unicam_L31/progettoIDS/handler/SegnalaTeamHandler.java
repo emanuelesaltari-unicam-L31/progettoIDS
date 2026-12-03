@@ -26,14 +26,14 @@ public class SegnalaTeamHandler {
         if (motivazione == null || motivazione.isBlank()) {
             return new EsitoDTO(false, "Motivazione non valida");
         }
-        if (!teamPersistence.isTeamPartecipante(idTeam, idHackathon)) {
+        Team team = teamPersistence.ottieniTeamPartecipante(idTeam, idHackathon);
+        if (team == null) {
             return new EsitoDTO(false, "Team non partecipa all'hackathon");
         }
 
-        Team team = teamPersistence.ottieniTeam(idTeam);
         Hackathon hackathon = hackathonPersistence.ottieniHackathon(idHackathon);
-        if (team == null || hackathon == null) {
-            return new EsitoDTO(false, "Team non partecipa all'hackathon");
+        if (hackathon == null) {
+            return new EsitoDTO(false, "Hackathon non trovato");
         }
 
         if (segnalazioneTeamPersistence.ottieniSegnalazioneTeam(idHackathon, idTeam) != null) {
