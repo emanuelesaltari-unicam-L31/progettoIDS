@@ -1,6 +1,7 @@
 package com.github.emanuelesaltari_unicam_L31.progettoIDS.model;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class Team implements Subscriber {
@@ -9,6 +10,7 @@ public class Team implements Subscriber {
     private final String nome;
     private String coordinatePagamento;
     private final List<Subscriber> subscribers = new ArrayList<>();
+    private final List<RichiestaSupporto> proposteCall = new ArrayList<>();
 
     public Team(String nome) {
         this.nome = nome;
@@ -50,6 +52,16 @@ public class Team implements Subscriber {
 
     public void notifySegnalazione(Hackathon hackathon) {
         notifica(hackathon);
+    }
+
+    public void notificaPropostaCall(RichiestaSupporto richiestaSupporto) {
+        if (richiestaSupporto != null && !proposteCall.contains(richiestaSupporto)) {
+            proposteCall.add(richiestaSupporto);
+        }
+    }
+
+    public List<RichiestaSupporto> getProposteCall() {
+        return Collections.unmodifiableList(proposteCall);
     }
 
     private void notifica(Hackathon context) {
