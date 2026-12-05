@@ -9,6 +9,7 @@ public class FakeRichiestaSupportoPersistence implements RichiestaSupportoPersis
 
     private final List<RichiestaSupporto> richieste = new ArrayList<>();
     private int prossimoId = 1;
+    private int aggiornamenti;
 
     @Override
     public RichiestaSupporto ottieniRichiestaSupporto(int idRichiestaSupporto) {
@@ -34,7 +35,11 @@ public class FakeRichiestaSupportoPersistence implements RichiestaSupportoPersis
 
     @Override
     public void aggiornaRichiestaSupporto(RichiestaSupporto richiestaSupporto) {
-        // Le istanze sono condivise in memoria: non serve copiare lo stato.
+        aggiornamenti++;
+    }
+
+    public int getAggiornamenti() {
+        return aggiornamenti;
     }
 
     public void salva(RichiestaSupporto richiestaSupporto) {
