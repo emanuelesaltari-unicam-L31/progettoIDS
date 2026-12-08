@@ -2,6 +2,7 @@ package com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence;
 
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Hackathon;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Team;
+import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.TeamMember;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +29,24 @@ public class FakeTeamPersistence implements TeamPersistence {
             return null;
         }
         return ottieniTeam(idTeam);
+    }
+
+    @Override
+    public TeamMember ottieniTeamMemberByUtente(int idUtente) {
+        for (Team team : teams) {
+            for (TeamMember member : team.getMembers()) {
+                if (member.getUtenteRiferito() != null
+                        && member.getUtenteRiferito().getId() == idUtente) {
+                    return member;
+                }
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public void salvaTeam(Team team) {
+        salva(team);
     }
 
     public void salva(Team team) {
