@@ -1,11 +1,16 @@
 package com.github.emanuelesaltari_unicam_L31.progettoIDS.model;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 public class TeamMember implements Subscriber {
 
     private int id;
     private Utente utenteRiferito;
     private Team team;
     private boolean isLeader;
+    private final List<Invito> invitiRicevuti = new ArrayList<>();
 
     public TeamMember() {
     }
@@ -43,6 +48,16 @@ public class TeamMember implements Subscriber {
 
     public boolean isLeader() {
         return isLeader;
+    }
+
+    public void notificaNuovoInvito(Invito invito) {
+        if (invito != null && !invitiRicevuti.contains(invito)) {
+            invitiRicevuti.add(invito);
+        }
+    }
+
+    public List<Invito> getInvitiRicevuti() {
+        return Collections.unmodifiableList(invitiRicevuti);
     }
 
     @Override

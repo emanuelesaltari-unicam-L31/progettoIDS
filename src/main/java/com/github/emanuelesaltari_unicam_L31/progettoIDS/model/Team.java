@@ -12,6 +12,7 @@ public class Team implements Subscriber {
     private String coordinatePagamento;
     private TeamMember leader;
     private final List<TeamMember> members = new ArrayList<>();
+    private final List<Invito> inviti = new ArrayList<>();
     private final List<Subscriber> subscribers = new ArrayList<>();
     private final List<RichiestaSupporto> proposteCall = new ArrayList<>();
 
@@ -57,6 +58,22 @@ public class Team implements Subscriber {
     public void impostaLeader(TeamMember member) {
         if (member != null && members.contains(member)) {
             leader = member;
+        }
+    }
+
+    public void aggiungiInvito(Invito invito) {
+        if (invito != null && !inviti.contains(invito)) {
+            inviti.add(invito);
+        }
+    }
+
+    public List<Invito> getInviti() {
+        return Collections.unmodifiableList(inviti);
+    }
+
+    public void notificaLeader(Invito invito) {
+        if (leader != null) {
+            leader.notificaNuovoInvito(invito);
         }
     }
 
