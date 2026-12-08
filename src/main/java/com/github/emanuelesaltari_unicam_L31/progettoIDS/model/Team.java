@@ -8,7 +8,10 @@ public class Team implements Subscriber {
 
     private int id;
     private final String nome;
+    private String descrizione;
     private String coordinatePagamento;
+    private TeamMember leader;
+    private final List<TeamMember> members = new ArrayList<>();
     private final List<Subscriber> subscribers = new ArrayList<>();
     private final List<RichiestaSupporto> proposteCall = new ArrayList<>();
 
@@ -26,6 +29,35 @@ public class Team implements Subscriber {
 
     public String getNome() {
         return nome;
+    }
+
+    public String getDescrizione() {
+        return descrizione;
+    }
+
+    public void setDescrizione(String descrizione) {
+        this.descrizione = descrizione;
+    }
+
+    public TeamMember getLeader() {
+        return leader;
+    }
+
+    public List<TeamMember> getMembers() {
+        return Collections.unmodifiableList(members);
+    }
+
+    public void aggiungiMember(TeamMember member) {
+        if (member != null && !members.contains(member)) {
+            members.add(member);
+            member.setTeam(this);
+        }
+    }
+
+    public void impostaLeader(TeamMember member) {
+        if (member != null && members.contains(member)) {
+            leader = member;
+        }
     }
 
     public String getCoordinatePagamento() {
