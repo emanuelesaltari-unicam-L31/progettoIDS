@@ -96,6 +96,14 @@ public class Hackathon {
         return Collections.unmodifiableList(team);
     }
 
+    public void aggiungiTeam(Team team) {
+        if (team != null && !this.team.contains(team)) {
+            this.team.add(team);
+            team.aggiungiHackathon(this);
+            subscribe(team);
+        }
+    }
+
     public Team getTeamVincitore() {
         return teamVincitore;
     }

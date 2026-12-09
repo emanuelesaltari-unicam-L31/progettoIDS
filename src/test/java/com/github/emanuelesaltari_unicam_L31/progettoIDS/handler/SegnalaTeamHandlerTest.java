@@ -151,10 +151,10 @@ class SegnalaTeamHandlerTest {
     void notificaGliObserverConLhackathonCorretto() {
         AtomicInteger notifiche = new AtomicInteger();
         AtomicReference<Hackathon> contesto = new AtomicReference<>();
-        team.subscribe(hackathon -> {
+        team.subscribe(contestoHackathon -> {
             notifiche.incrementAndGet();
-            contesto.set(hackathon);
-        });
+            contesto.set(contestoHackathon);
+        }, hackathon);
 
         EsitoDTO esito = handler.segnalaTeam(
                 hackathon.getId(), team.getId(), "Violazione del regolamento");

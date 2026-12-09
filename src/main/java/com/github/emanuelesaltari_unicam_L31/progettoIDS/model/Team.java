@@ -2,7 +2,9 @@ package com.github.emanuelesaltari_unicam_L31.progettoIDS.model;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class Team implements Subscriber {
 
@@ -12,8 +14,10 @@ public class Team implements Subscriber {
     private String coordinatePagamento;
     private TeamMember leader;
     private final List<TeamMember> members = new ArrayList<>();
+    private final List<Hackathon> hackathons = new ArrayList<>();
     private final List<Invito> inviti = new ArrayList<>();
     private final List<Subscriber> subscribers = new ArrayList<>();
+    private final Map<Hackathon, List<Subscriber>> subscribersByHackathon = new HashMap<>();
     private final List<RichiestaSupporto> proposteCall = new ArrayList<>();
 
     public Team(String nome) {
@@ -61,6 +65,16 @@ public class Team implements Subscriber {
         }
     }
 
+    public List<Hackathon> getHackathons() {
+        return Collections.unmodifiableList(hackathons);
+    }
+
+    public void aggiungiHackathon(Hackathon hackathon) {
+        if (hackathon != null && !hackathons.contains(hackathon)) {
+            hackathons.add(hackathon);
+        }
+    }
+
     public void aggiungiInvito(Invito invito) {
         if (invito != null && !inviti.contains(invito)) {
             inviti.add(invito);
@@ -91,6 +105,17 @@ public class Team implements Subscriber {
         }
     }
 
+    public void subscribe(Subscriber subscriber, Hackathon hackathon) {
+        if (subscriber == null || hackathon == null) {
+            return;
+        }
+        List<Subscriber> iscritti = subscribersByHackathon.computeIfAbsent(
+                hackathon, chiave -> new ArrayList<>());
+        if (!iscritti.contains(subscriber)) {
+            iscritti.add(subscriber);
+        }
+    }
+
     public void unsubscribe(Subscriber subscriber) {
         subscribers.remove(subscriber);
     }
@@ -100,6 +125,16 @@ public class Team implements Subscriber {
     }
 
     public void notifySegnalazione(Hackathon hackathon) {
+        List<Subscriber> iscritti = subscribersByHackathon.get(hackathon);
+        if (iscritti == null) {
+            return;
+        }
+        for (Subscriber subscriber : new ArrayList<>(iscritti)) {
+            subscriber.update(hackathon);
+        }
+    }
+
+    public void notifyIscrizione(Hackathon hackathon) {
         notifica(hackathon);
     }
 
