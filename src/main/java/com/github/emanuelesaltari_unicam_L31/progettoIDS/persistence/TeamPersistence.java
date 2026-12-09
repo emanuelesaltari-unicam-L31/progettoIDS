@@ -9,6 +9,8 @@ public interface TeamPersistence {
 
     Team ottieniTeamPartecipante(int idTeam, int idHackathon);
 
+    boolean isTeamPartecipante(int idTeam, int idHackathon);
+
     TeamMember ottieniTeamMemberByUtente(int idUtente);
 
     void salvaTeam(Team team);

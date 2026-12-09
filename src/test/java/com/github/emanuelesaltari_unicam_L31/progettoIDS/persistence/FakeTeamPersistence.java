@@ -11,7 +11,16 @@ public class FakeTeamPersistence implements TeamPersistence {
 
     private final List<Team> teams = new ArrayList<>();
     private final List<String> partecipazioni = new ArrayList<>();
+    private final FakeHackathonPersistence hackathonPersistence;
     private int prossimoId = 1;
+
+    public FakeTeamPersistence() {
+        this(null);
+    }
+
+    public FakeTeamPersistence(FakeHackathonPersistence hackathonPersistence) {
+        this.hackathonPersistence = hackathonPersistence;
+    }
 
     @Override
     public Team ottieniTeam(int idTeam) {
@@ -29,6 +38,18 @@ public class FakeTeamPersistence implements TeamPersistence {
             return null;
         }
         return ottieniTeam(idTeam);
+    }
+
+    @Override
+    public boolean isTeamPartecipante(int idTeam, int idHackathon) {
+        if (hackathonPersistence != null) {
+            Hackathon hackathon = hackathonPersistence.ottieniHackathon(idHackathon);
+            if (hackathon != null) {
+                Team team = ottieniTeam(idTeam);
+                return team != null && hackathon.getTeam().contains(team);
+            }
+        }
+        return partecipazioni.contains(idTeam + ":" + idHackathon);
     }
 
     @Override
