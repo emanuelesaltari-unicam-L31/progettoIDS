@@ -34,6 +34,24 @@ public class FakeSottomissionePersistence implements SottomissionePersistence {
     }
 
     @Override
+    public Sottomissione ottieniSottomissioneByTeamHackathon(int idTeam, int idHackathon) {
+        for (Sottomissione sottomissione : sottomissioni) {
+            if (sottomissione.getTeam() != null
+                    && sottomissione.getTeam().getId() == idTeam
+                    && sottomissione.getHackathon() != null
+                    && sottomissione.getHackathon().getId() == idHackathon) {
+                return sottomissione;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public void salvaSottomissione(Sottomissione sottomissione) {
+        salva(sottomissione);
+    }
+
+    @Override
     public void aggiornaSottomissione(Sottomissione sottomissione) {
         aggiornamenti++;
     }

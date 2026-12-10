@@ -10,5 +10,9 @@ public interface SottomissionePersistence {
 
     List<Sottomissione> ottieniSottomissioni(int idHackathon);
 
+    Sottomissione ottieniSottomissioneByTeamHackathon(int idTeam, int idHackathon);
+
+    void salvaSottomissione(Sottomissione sottomissione);
+
     void aggiornaSottomissione(Sottomissione sottomissione);
 }

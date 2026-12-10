@@ -18,6 +18,16 @@ public class Sottomissione {
         this.hackathon = hackathon;
     }
 
+    public void compila(String dati, Team team, Hackathon hackathon) {
+        this.dati = dati;
+        this.team = team;
+        this.hackathon = hackathon;
+    }
+
+    public void impostaDati(String dati) {
+        this.dati = dati;
+    }
+
     public int getId() {
         return id;
     }
