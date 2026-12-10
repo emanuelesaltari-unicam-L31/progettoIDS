@@ -81,6 +81,10 @@ public class Team implements Subscriber {
         }
     }
 
+    public void rimuoviInvito(Invito invito) {
+        inviti.remove(invito);
+    }
+
     public List<Invito> getInviti() {
         return Collections.unmodifiableList(inviti);
     }

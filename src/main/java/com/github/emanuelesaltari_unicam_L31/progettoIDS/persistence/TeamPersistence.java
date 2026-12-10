@@ -14,4 +14,6 @@ public interface TeamPersistence {
     TeamMember ottieniTeamMemberByUtente(int idUtente);
 
     void salvaTeam(Team team);
+
+    void aggiornaTeam(Team team);
 }

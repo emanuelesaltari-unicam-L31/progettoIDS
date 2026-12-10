@@ -13,6 +13,7 @@ public class FakeTeamPersistence implements TeamPersistence {
     private final List<String> partecipazioni = new ArrayList<>();
     private final FakeHackathonPersistence hackathonPersistence;
     private int prossimoId = 1;
+    private int aggiornamentiTeam;
 
     public FakeTeamPersistence() {
         this(null);
@@ -68,6 +69,15 @@ public class FakeTeamPersistence implements TeamPersistence {
     @Override
     public void salvaTeam(Team team) {
         salva(team);
+    }
+
+    @Override
+    public void aggiornaTeam(Team team) {
+        aggiornamentiTeam++;
+    }
+
+    public int getAggiornamentiTeam() {
+        return aggiornamentiTeam;
     }
 
     public void salva(Team team) {
