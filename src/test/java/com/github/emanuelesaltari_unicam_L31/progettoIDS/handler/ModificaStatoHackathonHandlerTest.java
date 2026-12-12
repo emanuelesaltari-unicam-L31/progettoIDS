@@ -7,9 +7,12 @@ import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Hackathon;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Mentore;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Organizzatore;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.StatoHackathon;
-import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.FakeHackathonPersistence;
+import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.HackathonPersistence;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -18,17 +21,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 class ModificaStatoHackathonHandlerTest {
 
-    private FakeHackathonPersistence persistence;
+    @Mock
+    private HackathonPersistence persistence;
     private ModificaStatoHackathonHandler handler;
     private Organizzatore organizzatore;
     private Hackathon hackathon;
 
     @BeforeEach
     void setUp() {
-        persistence = new FakeHackathonPersistence();
         handler = new ModificaStatoHackathonHandler(persistence);
         organizzatore = new Organizzatore("organizzatore", "password");
         Giudice giudice = new Giudice("giudice", "password");
@@ -38,11 +43,12 @@ class ModificaStatoHackathonHandlerTest {
         hackathon.impostaNome("Hackathon Universitario");
         hackathon.impostaStato(StatoHackathon.ISCRIZIONE);
         hackathon.impostaStaff(organizzatore, giudice, List.of(mentore));
-        persistence.salvaHackathon(hackathon);
     }
 
     @Test
     void richiediHackathonRestituisceGliHackathonDellOrganizzatore() {
+        when(persistence.ottieniHackathon(organizzatore)).thenReturn(List.of(hackathon));
+
         List<HackathonDTO> risultato = handler.richiediHackathon(organizzatore);
 
         assertEquals(1, risultato.size());

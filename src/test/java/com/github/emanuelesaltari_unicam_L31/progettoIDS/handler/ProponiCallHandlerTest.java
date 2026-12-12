@@ -7,21 +7,32 @@ import com.github.emanuelesaltari_unicam_L31.progettoIDS.dto.EsitoDTO;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Hackathon;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.RichiestaSupporto;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Team;
-import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.FakeRichiestaSupportoPersistence;
-import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.FakeTeamPersistence;
+import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.RichiestaSupportoPersistence;
+import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.TeamPersistence;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 class ProponiCallHandlerTest {
 
-    private FakeRichiestaSupportoPersistence richiestaPersistence;
-    private FakeTeamPersistence teamPersistence;
+    @Mock
+    private RichiestaSupportoPersistence richiestaPersistence;
+    @Mock
+    private TeamPersistence teamPersistence;
     private ProponiCallHandler handler;
     private Hackathon hackathon;
     private Team team;
@@ -29,18 +40,20 @@ class ProponiCallHandlerTest {
 
     @BeforeEach
     void setUp() {
-        richiestaPersistence = new FakeRichiestaSupportoPersistence();
-        teamPersistence = new FakeTeamPersistence();
         handler = new ProponiCallHandler(
                 richiestaPersistence, teamPersistence, new CalendarAdapter(new CalendarService()));
 
         hackathon = new Hackathon();
         hackathon.impostaNome("Hackathon Universitario");
         team = new Team("Team Alpha");
-        teamPersistence.salva(team);
+        team.setId(1);
 
         richiesta = new RichiestaSupporto("Serve aiuto con l'API", team, hackathon);
-        richiestaPersistence.salva(richiesta);
+        richiesta.setId(1);
+
+        lenient().when(richiestaPersistence.ottieniRichiestaSupporto(richiesta.getId()))
+                .thenReturn(richiesta);
+        lenient().when(teamPersistence.ottieniTeam(team.getId())).thenReturn(team);
     }
 
     @Test
@@ -50,7 +63,7 @@ class ProponiCallHandlerTest {
         assertTrue(esito.isSuccesso());
         assertEquals("Call proposta", esito.getMessaggio());
         assertNotNull(richiesta.getIdCall());
-        assertEquals(1, richiestaPersistence.getAggiornamenti());
+        verify(richiestaPersistence).aggiornaRichiestaSupporto(richiesta);
         assertTrue(team.getProposteCall().contains(richiesta));
     }
 
@@ -72,7 +85,7 @@ class ProponiCallHandlerTest {
         assertFalse(esito.isSuccesso());
         assertEquals("Slot non disponibile", esito.getMessaggio());
         assertNull(richiesta.getIdCall());
-        assertEquals(0, richiestaPersistence.getAggiornamenti());
+        verify(richiestaPersistence, never()).aggiornaRichiestaSupporto(any());
         assertTrue(team.getProposteCall().isEmpty());
     }
 
@@ -82,7 +95,7 @@ class ProponiCallHandlerTest {
 
         assertFalse(esito.isSuccesso());
         assertEquals("Richiesta di supporto non trovata", esito.getMessaggio());
-        assertEquals(0, richiestaPersistence.getAggiornamenti());
+        verify(richiestaPersistence, never()).aggiornaRichiestaSupporto(any());
     }
 
     @Test
@@ -92,7 +105,7 @@ class ProponiCallHandlerTest {
         assertFalse(esito.isSuccesso());
         assertEquals("Slot non valido", esito.getMessaggio());
         assertNull(richiesta.getIdCall());
-        assertEquals(0, richiestaPersistence.getAggiornamenti());
+        verify(richiestaPersistence, never()).aggiornaRichiestaSupporto(any());
     }
 
     @Test
@@ -113,6 +126,7 @@ class ProponiCallHandlerTest {
         assertTrue(esito.isSuccesso());
         assertNotNull(richiesta.getIdCall());
         assertTrue(team.getProposteCall().contains(richiesta));
+        verify(richiestaPersistence).aggiornaRichiestaSupporto(richiesta);
     }
 
     @Test
@@ -121,7 +135,9 @@ class ProponiCallHandlerTest {
         altroHackathon.impostaNome("Altro Hackathon");
         RichiestaSupporto altraRichiesta = new RichiestaSupporto(
                 "Altra richiesta di supporto", team, altroHackathon);
-        richiestaPersistence.salva(altraRichiesta);
+        altraRichiesta.setId(2);
+        when(richiestaPersistence.ottieniRichiestaSupporto(altraRichiesta.getId()))
+                .thenReturn(altraRichiesta);
 
         EsitoDTO prima = handler.proponiCall(richiesta.getId(), "2026-12-10T15:00");
         EsitoDTO seconda = handler.proponiCall(altraRichiesta.getId(), "2026-12-11T16:00");
@@ -131,5 +147,7 @@ class ProponiCallHandlerTest {
         assertEquals(2, team.getProposteCall().size());
         assertTrue(team.getProposteCall().contains(richiesta));
         assertTrue(team.getProposteCall().contains(altraRichiesta));
+        verify(richiestaPersistence).aggiornaRichiestaSupporto(richiesta);
+        verify(richiestaPersistence).aggiornaRichiestaSupporto(altraRichiesta);
     }
 }

@@ -5,31 +5,42 @@ import com.github.emanuelesaltari_unicam_L31.progettoIDS.dto.EsitoDTO;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Hackathon;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Sottomissione;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Team;
-import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.FakeSottomissionePersistence;
+import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.SottomissionePersistence;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
+@ExtendWith(MockitoExtension.class)
 class ValutaSottomissioneHandlerTest {
 
-    private FakeSottomissionePersistence sottomissionePersistence;
+    @Mock
+    private SottomissionePersistence sottomissionePersistence;
     private ValutaSottomissioneHandler handler;
     private Sottomissione sottomissione;
 
     @BeforeEach
     void setUp() {
-        sottomissionePersistence = new FakeSottomissionePersistence();
         handler = new ValutaSottomissioneHandler(sottomissionePersistence);
 
         Hackathon hackathon = new Hackathon();
         hackathon.impostaNome("Hackathon Universitario");
         Team team = new Team("Team Alpha");
         sottomissione = new Sottomissione("Progetto Alpha", team, hackathon);
-        sottomissionePersistence.salva(sottomissione);
+        sottomissione.setId(1);
+
+        lenient().when(sottomissionePersistence.ottieniSottomissione(sottomissione.getId()))
+                .thenReturn(sottomissione);
     }
 
     @Test
@@ -41,7 +52,7 @@ class ValutaSottomissioneHandlerTest {
         assertEquals(8, sottomissione.getPunteggio());
         assertEquals("Ottimo lavoro", sottomissione.getGiudizio());
         assertTrue(sottomissione.isValutata());
-        assertEquals(1, sottomissionePersistence.getAggiornamenti());
+        verify(sottomissionePersistence).aggiornaSottomissione(sottomissione);
     }
 
     @Test
@@ -52,7 +63,7 @@ class ValutaSottomissioneHandlerTest {
         assertEquals("Valutazione non valida", esito.getMessaggio());
         assertEquals(0, sottomissione.getPunteggio());
         assertNull(sottomissione.getGiudizio());
-        assertEquals(0, sottomissionePersistence.getAggiornamenti());
+        verify(sottomissionePersistence, never()).aggiornaSottomissione(any());
     }
 
     @Test
@@ -63,7 +74,7 @@ class ValutaSottomissioneHandlerTest {
         assertEquals("Valutazione non valida", esito.getMessaggio());
         assertEquals(0, sottomissione.getPunteggio());
         assertNull(sottomissione.getGiudizio());
-        assertEquals(0, sottomissionePersistence.getAggiornamenti());
+        verify(sottomissionePersistence, never()).aggiornaSottomissione(any());
     }
 
     @Test
@@ -74,6 +85,7 @@ class ValutaSottomissioneHandlerTest {
         assertEquals("Valutazione non valida", esito.getMessaggio());
         assertEquals(0, sottomissione.getPunteggio());
         assertNull(sottomissione.getGiudizio());
+        verify(sottomissionePersistence, never()).aggiornaSottomissione(any());
     }
 
     @Test
@@ -84,6 +96,7 @@ class ValutaSottomissioneHandlerTest {
         assertEquals("Valutazione non valida", esito.getMessaggio());
         assertEquals(0, sottomissione.getPunteggio());
         assertNull(sottomissione.getGiudizio());
+        verify(sottomissionePersistence, never()).aggiornaSottomissione(any());
     }
 
     @Test
@@ -94,6 +107,7 @@ class ValutaSottomissioneHandlerTest {
         assertEquals(0, sottomissione.getPunteggio());
         assertEquals("Accettabile", sottomissione.getGiudizio());
         assertTrue(sottomissione.isValutata());
+        verify(sottomissionePersistence).aggiornaSottomissione(sottomissione);
     }
 
     @Test
@@ -103,6 +117,7 @@ class ValutaSottomissioneHandlerTest {
         assertTrue(esito.isSuccesso());
         assertEquals(10, sottomissione.getPunteggio());
         assertEquals("Perfetto", sottomissione.getGiudizio());
+        verify(sottomissionePersistence).aggiornaSottomissione(sottomissione);
     }
 
     @Test
@@ -116,7 +131,7 @@ class ValutaSottomissioneHandlerTest {
         assertEquals("Valutazione già presente", esito.getMessaggio());
         assertEquals(8, sottomissione.getPunteggio());
         assertEquals("Ottimo lavoro", sottomissione.getGiudizio());
-        assertEquals(0, sottomissionePersistence.getAggiornamenti());
+        verify(sottomissionePersistence, never()).aggiornaSottomissione(any());
     }
 
     @Test
@@ -125,7 +140,7 @@ class ValutaSottomissioneHandlerTest {
 
         assertFalse(esito.isSuccesso());
         assertEquals("Sottomissione non trovata", esito.getMessaggio());
-        assertEquals(0, sottomissionePersistence.getAggiornamenti());
+        verify(sottomissionePersistence, never()).aggiornaSottomissione(any());
     }
 
     @Test
@@ -137,6 +152,6 @@ class ValutaSottomissioneHandlerTest {
         assertTrue(esito.isSuccesso());
         assertEquals(6, sottomissione.getPunteggio());
         assertEquals("Buono", sottomissione.getGiudizio());
-        assertEquals(1, sottomissionePersistence.getAggiornamenti());
+        verify(sottomissionePersistence).aggiornaSottomissione(sottomissione);
     }
 }

@@ -6,9 +6,13 @@ import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Hackathon;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Mentore;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Organizzatore;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.StatoHackathon;
-import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.FakeHackathonPersistence;
+import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.HackathonPersistence;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -16,10 +20,15 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
+@ExtendWith(MockitoExtension.class)
 class CreaHackathonHandlerTest {
 
-    private FakeHackathonPersistence persistence;
+    @Mock
+    private HackathonPersistence persistence;
     private CreaHackathonHandler handler;
     private Organizzatore organizzatore;
     private Giudice giudice;
@@ -30,7 +39,6 @@ class CreaHackathonHandlerTest {
 
     @BeforeEach
     void setUp() {
-        persistence = new FakeHackathonPersistence();
         handler = new CreaHackathonHandler(persistence);
         organizzatore = new Organizzatore("organizzatore", "password");
         giudice = new Giudice("giudice", "password");
@@ -47,9 +55,10 @@ class CreaHackathonHandlerTest {
                 1500.0, 4, organizzatore, giudice, List.of(mentore));
 
         assertTrue(esito.isSuccesso());
-        assertEquals(1, persistence.tutti().size());
+        ArgumentCaptor<Hackathon> captor = ArgumentCaptor.forClass(Hackathon.class);
+        verify(persistence).salvaHackathon(captor.capture());
 
-        Hackathon hackathon = persistence.tutti().get(0);
+        Hackathon hackathon = captor.getValue();
         assertEquals(StatoHackathon.ISCRIZIONE, hackathon.getStato());
         assertEquals("Hackathon Universitario", hackathon.getNome());
         assertEquals("Regolamento ufficiale", hackathon.getRegolamento());
@@ -73,7 +82,7 @@ class CreaHackathonHandlerTest {
                 100.0, 4, organizzatore, giudice, List.of(mentore));
 
         assertFalse(esito.isSuccesso());
-        assertTrue(persistence.tutti().isEmpty());
+        verify(persistence, never()).salvaHackathon(any());
     }
 
     @Test
@@ -83,7 +92,7 @@ class CreaHackathonHandlerTest {
                 100.0, 4, organizzatore, giudice, List.of(mentore));
 
         assertFalse(esito.isSuccesso());
-        assertTrue(persistence.tutti().isEmpty());
+        verify(persistence, never()).salvaHackathon(any());
     }
 
     @Test
@@ -93,7 +102,7 @@ class CreaHackathonHandlerTest {
                 -1.0, 4, organizzatore, giudice, List.of(mentore));
 
         assertFalse(esito.isSuccesso());
-        assertTrue(persistence.tutti().isEmpty());
+        verify(persistence, never()).salvaHackathon(any());
     }
 
     @Test
@@ -103,7 +112,7 @@ class CreaHackathonHandlerTest {
                 100.0, 0, organizzatore, giudice, List.of(mentore));
 
         assertFalse(esito.isSuccesso());
-        assertTrue(persistence.tutti().isEmpty());
+        verify(persistence, never()).salvaHackathon(any());
     }
 
     @Test
@@ -113,7 +122,7 @@ class CreaHackathonHandlerTest {
                 100.0, 4, organizzatore, giudice, List.of(mentore));
 
         assertFalse(esito.isSuccesso());
-        assertTrue(persistence.tutti().isEmpty());
+        verify(persistence, never()).salvaHackathon(any());
     }
 
     @Test
@@ -123,7 +132,7 @@ class CreaHackathonHandlerTest {
                 100.0, 4, organizzatore, null, List.of(mentore));
 
         assertFalse(esito.isSuccesso());
-        assertTrue(persistence.tutti().isEmpty());
+        verify(persistence, never()).salvaHackathon(any());
     }
 
     @Test
@@ -133,7 +142,7 @@ class CreaHackathonHandlerTest {
                 100.0, 4, organizzatore, giudice, List.of());
 
         assertFalse(esito.isSuccesso());
-        assertTrue(persistence.tutti().isEmpty());
+        verify(persistence, never()).salvaHackathon(any());
     }
 
     private EsitoDTO crea(String nome,

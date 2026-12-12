@@ -10,10 +10,13 @@ import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Mentore;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Organizzatore;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.StatoHackathon;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Team;
-import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.FakeHackathonPersistence;
-import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.FakeTeamPersistence;
+import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.HackathonPersistence;
+import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.TeamPersistence;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -22,19 +25,25 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
+@ExtendWith(MockitoExtension.class)
 class ProclamaVincitoreHandlerTest {
 
-    private FakeHackathonPersistence hackathonPersistence;
-    private FakeTeamPersistence teamPersistence;
+    @Mock
+    private HackathonPersistence hackathonPersistence;
+    @Mock
+    private TeamPersistence teamPersistence;
     private ProclamaVincitoreHandler handler;
     private Hackathon hackathon;
     private Team team;
 
     @BeforeEach
     void setUp() {
-        hackathonPersistence = new FakeHackathonPersistence();
-        teamPersistence = new FakeTeamPersistence();
         handler = new ProclamaVincitoreHandler(
                 hackathonPersistence, teamPersistence, new PaymentAdapter(new PaymentService()));
 
@@ -46,15 +55,19 @@ class ProclamaVincitoreHandlerTest {
         mentore.setId(3);
 
         hackathon = new Hackathon();
+        hackathon.setId(1);
         hackathon.impostaNome("Hackathon Universitario");
         hackathon.impostaStato(StatoHackathon.VALUTAZIONE);
         hackathon.impostaStaff(organizzatore, giudice, List.of(mentore));
         hackathon.impostaPremio(1500.0);
-        hackathonPersistence.salvaHackathon(hackathon);
 
         team = new Team("Team Alpha");
+        team.setId(1);
         team.setCoordinatePagamento("IT60X0542811101000000123456");
-        teamPersistence.salva(team);
+
+        lenient().when(hackathonPersistence.ottieniHackathon(hackathon.getId()))
+                .thenReturn(hackathon);
+        lenient().when(teamPersistence.ottieniTeam(team.getId())).thenReturn(team);
     }
 
     @Test
@@ -64,7 +77,7 @@ class ProclamaVincitoreHandlerTest {
         assertTrue(esito.isSuccesso());
         assertEquals("Vincitore proclamato", esito.getMessaggio());
         assertEquals(team, hackathon.getTeamVincitore());
-        assertEquals(1, hackathonPersistence.getAggiornamenti());
+        verify(hackathonPersistence).aggiornaHackathon(hackathon);
     }
 
     @Test
@@ -75,6 +88,7 @@ class ProclamaVincitoreHandlerTest {
 
         assertTrue(esito.isSuccesso());
         assertEquals(team, hackathon.getTeamVincitore());
+        verify(hackathonPersistence).aggiornaHackathon(hackathon);
     }
 
     @Test
@@ -86,13 +100,12 @@ class ProclamaVincitoreHandlerTest {
         assertFalse(esito.isSuccesso());
         assertEquals("Hackathon non proclamabile", esito.getMessaggio());
         assertNull(hackathon.getTeamVincitore());
-        assertEquals(0, hackathonPersistence.getAggiornamenti());
+        verify(hackathonPersistence, never()).aggiornaHackathon(any());
     }
 
     @Test
     void nonProclamaSeEsisteGiaUnVincitore() {
         Team altroTeam = new Team("Team Beta");
-        teamPersistence.salva(altroTeam);
         hackathon.setTeamVincitore(altroTeam);
 
         EsitoDTO esito = handler.proclamaVincitore(hackathon.getId(), team.getId());
@@ -100,7 +113,7 @@ class ProclamaVincitoreHandlerTest {
         assertFalse(esito.isSuccesso());
         assertEquals("Hackathon non proclamabile", esito.getMessaggio());
         assertEquals(altroTeam, hackathon.getTeamVincitore());
-        assertEquals(0, hackathonPersistence.getAggiornamenti());
+        verify(hackathonPersistence, never()).aggiornaHackathon(any());
     }
 
     @Test
@@ -109,7 +122,7 @@ class ProclamaVincitoreHandlerTest {
 
         assertFalse(esito.isSuccesso());
         assertEquals("Hackathon non proclamabile", esito.getMessaggio());
-        assertEquals(0, hackathonPersistence.getAggiornamenti());
+        verify(hackathonPersistence, never()).aggiornaHackathon(any());
     }
 
     @Test
@@ -119,7 +132,7 @@ class ProclamaVincitoreHandlerTest {
         assertFalse(esito.isSuccesso());
         assertEquals("Team non trovato", esito.getMessaggio());
         assertNull(hackathon.getTeamVincitore());
-        assertEquals(0, hackathonPersistence.getAggiornamenti());
+        verify(hackathonPersistence, never()).aggiornaHackathon(any());
     }
 
     @Test
@@ -138,7 +151,7 @@ class ProclamaVincitoreHandlerTest {
         assertFalse(esito.isSuccesso());
         assertEquals("Pagamento non riuscito", esito.getMessaggio());
         assertNull(hackathon.getTeamVincitore());
-        assertEquals(2, hackathonPersistence.getAggiornamenti());
+        verify(hackathonPersistence, times(2)).aggiornaHackathon(hackathon);
     }
 
     @Test

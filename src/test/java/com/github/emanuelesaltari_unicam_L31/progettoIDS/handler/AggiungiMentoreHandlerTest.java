@@ -8,9 +8,12 @@ import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Hackathon;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Mentore;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Organizzatore;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.StatoHackathon;
-import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.FakeHackathonPersistence;
+import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.HackathonPersistence;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -18,10 +21,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 class AggiungiMentoreHandlerTest {
 
-    private FakeHackathonPersistence persistence;
+    @Mock
+    private HackathonPersistence persistence;
     private AggiungiMentoreHandler handler;
     private Organizzatore organizzatore;
     private Giudice giudice;
@@ -30,27 +36,21 @@ class AggiungiMentoreHandlerTest {
 
     @BeforeEach
     void setUp() {
-        persistence = new FakeHackathonPersistence();
         handler = new AggiungiMentoreHandler(persistence);
         organizzatore = new Organizzatore("organizzatore", "password");
         giudice = new Giudice("giudice", "password");
         mentoreEsistente = new Mentore("mentore-esistente", "password");
 
         hackathon = new Hackathon();
+        hackathon.setId(1);
         hackathon.impostaNome("Hackathon Universitario");
         hackathon.impostaStato(StatoHackathon.ISCRIZIONE);
         hackathon.impostaStaff(organizzatore, giudice, List.of(mentoreEsistente));
-        persistence.salvaHackathon(hackathon);
     }
 
     @Test
     void richiediHackathonRestituisceSoloQuelliDellOrganizzatore() {
-        Organizzatore altroOrganizzatore = new Organizzatore("altro", "password");
-        Hackathon altroHackathon = new Hackathon();
-        altroHackathon.impostaNome("Altro Hackathon");
-        altroHackathon.impostaStato(StatoHackathon.CORSO);
-        altroHackathon.impostaStaff(altroOrganizzatore, giudice, List.of(mentoreEsistente));
-        persistence.salvaHackathon(altroHackathon);
+        when(persistence.ottieniHackathon(organizzatore)).thenReturn(List.of(hackathon));
 
         List<HackathonDTO> risultato = handler.richiediHackathon(organizzatore);
 
@@ -61,6 +61,8 @@ class AggiungiMentoreHandlerTest {
 
     @Test
     void selezionaHackathonRestituisceIMentori() {
+        when(persistence.ottieniHackathon(hackathon.getId())).thenReturn(hackathon);
+
         List<MentoreDTO> mentori = handler.selezionaHackathon(hackathon);
 
         assertEquals(1, mentori.size());
@@ -69,6 +71,7 @@ class AggiungiMentoreHandlerTest {
 
     @Test
     void aggiungiMentoreValidoLoAssegnaAllHackathon() {
+        when(persistence.ottieniHackathon(hackathon.getId())).thenReturn(hackathon);
         handler.selezionaHackathon(hackathon);
         Mentore nuovoMentore = new Mentore("nuovo-mentore", "password");
 
@@ -81,6 +84,7 @@ class AggiungiMentoreHandlerTest {
 
     @Test
     void rifiutaMentoreGiaPresenteNellHackathon() {
+        when(persistence.ottieniHackathon(hackathon.getId())).thenReturn(hackathon);
         handler.selezionaHackathon(hackathon);
 
         EsitoDTO esito = handler.aggiungiMentore(List.of(mentoreEsistente));
@@ -91,6 +95,7 @@ class AggiungiMentoreHandlerTest {
 
     @Test
     void rifiutaMentoreDuplicatoNellaSelezione() {
+        when(persistence.ottieniHackathon(hackathon.getId())).thenReturn(hackathon);
         handler.selezionaHackathon(hackathon);
         Mentore nuovoMentore = new Mentore("nuovo-mentore", "password");
 
@@ -112,6 +117,7 @@ class AggiungiMentoreHandlerTest {
 
     @Test
     void rifiutaMentoreNonValido() {
+        when(persistence.ottieniHackathon(hackathon.getId())).thenReturn(hackathon);
         handler.selezionaHackathon(hackathon);
         Mentore nonValido = new Mentore(" ", "password");
 
@@ -123,6 +129,7 @@ class AggiungiMentoreHandlerTest {
 
     @Test
     void notificaGliObserverDopoLAggiunta() {
+        when(persistence.ottieniHackathon(hackathon.getId())).thenReturn(hackathon);
         handler.selezionaHackathon(hackathon);
         AtomicInteger notifiche = new AtomicInteger();
         hackathon.subscribe(context -> notifiche.incrementAndGet());
