@@ -1,14 +1,21 @@
 package com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence;
 
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.RichiestaSupporto;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 
-public interface RichiestaSupportoPersistence {
+public interface RichiestaSupportoPersistence extends JpaRepository<RichiestaSupporto, Integer> {
 
-    RichiestaSupporto ottieniRichiestaSupporto(int idRichiestaSupporto);
+    default RichiestaSupporto ottieniRichiestaSupporto(int idRichiestaSupporto) {
+        return findById(idRichiestaSupporto).orElse(null);
+    }
 
+    @Query("select r from RichiestaSupporto r where r.hackathon.id = ?1")
     List<RichiestaSupporto> ottieniRichiesteSupporto(int idHackathon);
 
-    void aggiornaRichiestaSupporto(RichiestaSupporto richiestaSupporto);
+    default void aggiornaRichiestaSupporto(RichiestaSupporto richiestaSupporto) {
+        save(richiestaSupporto);
+    }
 }
