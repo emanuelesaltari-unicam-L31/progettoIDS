@@ -1,24 +1,49 @@
 package com.github.emanuelesaltari_unicam_L31.progettoIDS.model;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Transient;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@Entity
 public class Team implements Subscriber {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
-    private final String nome;
+    private String nome;
     private String descrizione;
     private String coordinatePagamento;
+    @OneToOne
+    @JoinColumn(name = "leader_id")
     private TeamMember leader;
-    private final List<TeamMember> members = new ArrayList<>();
-    private final List<Hackathon> hackathons = new ArrayList<>();
-    private final List<Invito> inviti = new ArrayList<>();
+    @OneToMany(mappedBy = "team", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<TeamMember> members = new ArrayList<>();
+    @ManyToMany(mappedBy = "team")
+    private List<Hackathon> hackathons = new ArrayList<>();
+    @OneToMany(mappedBy = "team", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Invito> inviti = new ArrayList<>();
+    @Transient
     private final List<Subscriber> subscribers = new ArrayList<>();
+    @Transient
     private final Map<Hackathon, List<Subscriber>> subscribersByHackathon = new HashMap<>();
+    @Transient
     private final List<RichiestaSupporto> proposteCall = new ArrayList<>();
+
+    public Team() {
+    }
 
     public Team(String nome) {
         this.nome = nome;

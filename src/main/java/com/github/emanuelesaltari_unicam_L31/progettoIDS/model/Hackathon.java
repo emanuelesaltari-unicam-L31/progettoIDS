@@ -1,14 +1,30 @@
 package com.github.emanuelesaltari_unicam_L31.progettoIDS.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Transient;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+@Entity
 public class Hackathon {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
     private String nome;
+    @Enumerated(EnumType.STRING)
     private StatoHackathon stato;
     private String regolamento;
     private LocalDateTime scadenzaIscrizioni;
@@ -17,11 +33,26 @@ public class Hackathon {
     private String luogo;
     private double premioDenaro;
     private int maxNumTeam;
+    @ManyToOne
+    @JoinColumn(name = "organizzatore_id")
     private Organizzatore organizzatore;
+    @ManyToOne
+    @JoinColumn(name = "giudice_id")
     private Giudice giudice;
-    private final List<Mentore> mentori = new ArrayList<>();
-    private final List<Team> team = new ArrayList<>();
+    @ManyToMany
+    @JoinTable(name = "hackathon_mentori",
+            joinColumns = @JoinColumn(name = "hackathon_id"),
+            inverseJoinColumns = @JoinColumn(name = "mentore_id"))
+    private List<Mentore> mentori = new ArrayList<>();
+    @ManyToMany
+    @JoinTable(name = "hackathon_team",
+            joinColumns = @JoinColumn(name = "hackathon_id"),
+            inverseJoinColumns = @JoinColumn(name = "team_id"))
+    private List<Team> team = new ArrayList<>();
+    @ManyToOne
+    @JoinColumn(name = "team_vincitore_id")
     private Team teamVincitore;
+    @Transient
     private final List<Subscriber> subscribers = new ArrayList<>();
 
     public int getId() {

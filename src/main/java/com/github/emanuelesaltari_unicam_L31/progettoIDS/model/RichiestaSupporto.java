@@ -1,11 +1,25 @@
 package com.github.emanuelesaltari_unicam_L31.progettoIDS.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+
+@Entity
 public class RichiestaSupporto {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
     private String messaggio;
+    @ManyToOne
+    @JoinColumn(name = "team_id")
     private Team team;
     private String idCall;
+    @ManyToOne
+    @JoinColumn(name = "hackathon_id")
     private Hackathon hackathon;
 
     public RichiestaSupporto() {
