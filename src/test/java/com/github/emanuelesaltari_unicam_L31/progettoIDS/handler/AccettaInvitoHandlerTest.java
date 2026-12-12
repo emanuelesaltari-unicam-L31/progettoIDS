@@ -6,10 +6,13 @@ import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Invito;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Team;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.TeamMember;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Utente;
-import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.FakeInvitoPersistence;
-import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.FakeTeamPersistence;
+import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.InvitoPersistence;
+import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.TeamPersistence;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
 
@@ -17,11 +20,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 class AccettaInvitoHandlerTest {
 
-    private FakeInvitoPersistence invitoPersistence;
-    private FakeTeamPersistence teamPersistence;
+    @Mock
+    private InvitoPersistence invitoPersistence;
+    @Mock
+    private TeamPersistence teamPersistence;
     private AccettaInvitoHandler handler;
     private Utente utente;
     private Team team;
@@ -29,8 +40,6 @@ class AccettaInvitoHandlerTest {
 
     @BeforeEach
     void setUp() {
-        invitoPersistence = new FakeInvitoPersistence();
-        teamPersistence = new FakeTeamPersistence();
         handler = new AccettaInvitoHandler(invitoPersistence, teamPersistence);
 
         utente = new Utente("Mario", "Rossi", LocalDateTime.of(2000, 1, 1, 0, 0),
@@ -41,27 +50,30 @@ class AccettaInvitoHandlerTest {
         leaderUtente.setId(2);
 
         team = new Team("Team Alpha");
+        team.setId(1);
         TeamMember leader = new TeamMember();
         leader.setUtenteRiferito(leaderUtente);
         leader.compila(leaderUtente.getId(), true);
         team.aggiungiMember(leader);
         team.impostaLeader(leader);
         team.subscribe(leader);
-        teamPersistence.salvaTeam(team);
 
         invito = new Invito();
         invito.compila(team, utente);
-        invitoPersistence.salvaInvito(invito);
+        invito.setId(1);
         team.aggiungiInvito(invito);
     }
 
     @Test
     void accettaInvitoValidoAggiungeIlMemberERimuoveLInvito() {
+        when(invitoPersistence.ottieniInvito(invito.getId())).thenReturn(invito);
+        when(teamPersistence.ottieniTeamMemberByUtente(utente.getId())).thenReturn(null);
+
         EsitoDTO esito = handler.accettaInvito(invito.getId(), utente.getId());
 
         assertTrue(esito.isSuccesso());
         assertEquals("Adesione al team confermata", esito.getMessaggio());
-        assertTrue(invitoPersistence.tutti().isEmpty());
+        verify(invitoPersistence).delete(invito);
         assertTrue(team.getInviti().isEmpty());
         assertEquals(2, team.getMembers().size());
 
@@ -72,16 +84,18 @@ class AccettaInvitoHandlerTest {
         assertNotNull(nuovoMember);
         assertFalse(nuovoMember.isLeader());
         assertEquals(team, nuovoMember.getTeam());
-        assertEquals(1, teamPersistence.getAggiornamentiTeam());
+        verify(teamPersistence).aggiornaTeam(team);
     }
 
     @Test
     void invitoInesistenteNonAggiungeMember() {
+        when(invitoPersistence.ottieniInvito(999)).thenReturn(null);
+
         EsitoDTO esito = handler.accettaInvito(999, utente.getId());
 
         assertFalse(esito.isSuccesso());
         assertEquals("Invito non trovato", esito.getMessaggio());
-        assertEquals(0, teamPersistence.getAggiornamentiTeam());
+        verifyNoInteractions(teamPersistence);
         assertEquals(1, team.getMembers().size());
     }
 
@@ -93,26 +107,31 @@ class AccettaInvitoHandlerTest {
         membroEsistente.compila(utente.getId(), true);
         altroTeam.aggiungiMember(membroEsistente);
         altroTeam.impostaLeader(membroEsistente);
-        teamPersistence.salvaTeam(altroTeam);
+        when(invitoPersistence.ottieniInvito(invito.getId())).thenReturn(invito);
+        when(teamPersistence.ottieniTeamMemberByUtente(utente.getId()))
+                .thenReturn(membroEsistente);
 
         EsitoDTO esito = handler.accettaInvito(invito.getId(), utente.getId());
 
         assertFalse(esito.isSuccesso());
         assertEquals("Non puoi partecipare a più team", esito.getMessaggio());
-        assertEquals(1, invitoPersistence.tutti().size());
+        verify(invitoPersistence, never()).delete(any());
         assertTrue(team.getInviti().contains(invito));
         assertEquals(1, team.getMembers().size());
-        assertEquals(0, teamPersistence.getAggiornamentiTeam());
+        verify(teamPersistence, never()).aggiornaTeam(any());
     }
 
     @Test
     void laBoundaryDelegaAllHandler() {
+        when(invitoPersistence.ottieniInvito(invito.getId())).thenReturn(invito);
+        when(teamPersistence.ottieniTeamMemberByUtente(utente.getId())).thenReturn(null);
         IAccettaInvito boundary = new IAccettaInvito(handler);
 
         EsitoDTO esito = boundary.accettaInvito(invito.getId(), utente.getId());
 
         assertTrue(esito.isSuccesso());
-        assertTrue(invitoPersistence.tutti().isEmpty());
+        verify(invitoPersistence).delete(invito);
         assertEquals(2, team.getMembers().size());
+        verify(teamPersistence).aggiornaTeam(team);
     }
 }

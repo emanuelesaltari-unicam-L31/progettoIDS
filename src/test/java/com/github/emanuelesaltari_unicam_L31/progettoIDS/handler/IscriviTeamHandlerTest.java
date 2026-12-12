@@ -10,10 +10,13 @@ import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.StatoHackathon;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Team;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.TeamMember;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Utente;
-import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.FakeHackathonPersistence;
-import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.FakeTeamPersistence;
+import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.HackathonPersistence;
+import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.TeamPersistence;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -22,21 +25,28 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 class IscriviTeamHandlerTest {
 
-    private FakeHackathonPersistence hackathonPersistence;
-    private FakeTeamPersistence teamPersistence;
+    @Mock
+    private HackathonPersistence hackathonPersistence;
+    @Mock
+    private TeamPersistence teamPersistence;
     private IscriviTeamHandler handler;
     private Organizzatore organizzatore;
     private Hackathon hackathon;
     private Team team;
     private Utente utente;
+    private TeamMember leader;
 
     @BeforeEach
     void setUp() {
-        hackathonPersistence = new FakeHackathonPersistence();
-        teamPersistence = new FakeTeamPersistence(hackathonPersistence);
         handler = new IscriviTeamHandler(teamPersistence, hackathonPersistence);
 
         organizzatore = new Organizzatore("organizzatore", "password");
@@ -47,84 +57,105 @@ class IscriviTeamHandlerTest {
         mentore.setId(3);
 
         hackathon = new Hackathon();
+        hackathon.setId(1);
         hackathon.impostaNome("Hackathon Universitario");
         hackathon.impostaStato(StatoHackathon.ISCRIZIONE);
         hackathon.impostaScadenzaIscrizioni(LocalDateTime.now().plusDays(1));
         hackathon.impostaStaff(organizzatore, giudice, List.of(mentore));
-        hackathonPersistence.salvaHackathon(hackathon);
 
         utente = new Utente("Mario", "Rossi", LocalDateTime.of(2000, 1, 1, 0, 0),
                 "mario.rossi@test.it", "password");
         utente.setId(1);
 
         team = new Team("Team Alpha");
-        TeamMember leader = new TeamMember();
+        team.setId(1);
+        leader = new TeamMember();
         leader.setUtenteRiferito(utente);
         leader.compila(utente.getId(), true);
         team.aggiungiMember(leader);
         team.impostaLeader(leader);
         team.subscribe(leader);
-        teamPersistence.salvaTeam(team);
     }
 
     @Test
     void iscriviTeamValidoAggiungeIlTeamAllHackathon() {
+        stubIscrizioneValida();
+
         EsitoDTO esito = handler.iscriviTeam(hackathon.getId(), utente.getId());
 
         assertTrue(esito.isSuccesso());
         assertEquals("Team iscritto all'hackathon", esito.getMessaggio());
         assertTrue(hackathon.getTeam().contains(team));
         assertTrue(team.getHackathons().contains(hackathon));
-        assertEquals(1, hackathonPersistence.getAggiornamenti());
+        verify(hackathonPersistence).aggiornaHackathon(hackathon);
     }
 
     @Test
     void iscrizioneNonPossibileSeLoStatoNonEIscrizione() {
         hackathon.impostaStato(StatoHackathon.CORSO);
+        when(teamPersistence.ottieniTeamMemberByUtente(utente.getId())).thenReturn(leader);
+        when(hackathonPersistence.ottieniHackathon(hackathon.getId())).thenReturn(hackathon);
 
         EsitoDTO esito = handler.iscriviTeam(hackathon.getId(), utente.getId());
 
         assertFalse(esito.isSuccesso());
         assertEquals("Iscrizione non possibile", esito.getMessaggio());
         assertTrue(hackathon.getTeam().isEmpty());
+        verify(hackathonPersistence, never()).aggiornaHackathon(any());
     }
 
     @Test
     void iscrizioneNonPossibileSeLaScadenzaESuperata() {
         hackathon.impostaScadenzaIscrizioni(LocalDateTime.now().minusDays(1));
+        when(teamPersistence.ottieniTeamMemberByUtente(utente.getId())).thenReturn(leader);
+        when(hackathonPersistence.ottieniHackathon(hackathon.getId())).thenReturn(hackathon);
 
         EsitoDTO esito = handler.iscriviTeam(hackathon.getId(), utente.getId());
 
         assertFalse(esito.isSuccesso());
         assertEquals("Iscrizione non possibile", esito.getMessaggio());
         assertTrue(hackathon.getTeam().isEmpty());
+        verify(hackathonPersistence, never()).aggiornaHackathon(any());
     }
 
     @Test
     void unTeamGiaIscrittoNonVieneDuplicato() {
         hackathon.aggiungiTeam(team);
+        when(teamPersistence.ottieniTeamMemberByUtente(utente.getId())).thenReturn(leader);
+        when(hackathonPersistence.ottieniHackathon(hackathon.getId())).thenReturn(hackathon);
+        when(teamPersistence.isTeamPartecipante(team.getId(), hackathon.getId()))
+                .thenReturn(true);
 
         EsitoDTO esito = handler.iscriviTeam(hackathon.getId(), utente.getId());
 
         assertFalse(esito.isSuccesso());
         assertEquals("Team già iscritto", esito.getMessaggio());
         assertEquals(1, hackathon.getTeam().size());
+        verify(hackathonPersistence, never()).aggiornaHackathon(any());
     }
 
     @Test
     void hackathonInesistenteNonPermetteLIscrizione() {
-        EsitoDTO esito = handler.iscriviTeam(hackathon.getId() + 100, utente.getId());
+        int idHackathonInesistente = hackathon.getId() + 100;
+        when(teamPersistence.ottieniTeamMemberByUtente(utente.getId())).thenReturn(leader);
+        when(hackathonPersistence.ottieniHackathon(idHackathonInesistente)).thenReturn(null);
+
+        EsitoDTO esito = handler.iscriviTeam(idHackathonInesistente, utente.getId());
 
         assertFalse(esito.isSuccesso());
         assertEquals("Hackathon non trovato", esito.getMessaggio());
+        verify(hackathonPersistence, never()).aggiornaHackathon(any());
     }
 
     @Test
     void utenteSenzaTeamNonPuoIscrivere() {
+        when(teamPersistence.ottieniTeamMemberByUtente(999)).thenReturn(null);
+
         EsitoDTO esito = handler.iscriviTeam(hackathon.getId(), 999);
 
         assertFalse(esito.isSuccesso());
         assertEquals("Utente non appartenente a un team", esito.getMessaggio());
+        verifyNoInteractions(hackathonPersistence);
     }
 
     @Test
@@ -137,16 +168,19 @@ class IscriviTeamHandlerTest {
         nonLeader.compila(altroUtente.getId(), false);
         team.aggiungiMember(nonLeader);
         team.subscribe(nonLeader);
+        when(teamPersistence.ottieniTeamMemberByUtente(altroUtente.getId())).thenReturn(nonLeader);
 
         EsitoDTO esito = handler.iscriviTeam(hackathon.getId(), altroUtente.getId());
 
         assertFalse(esito.isSuccesso());
         assertEquals("Solo il leader può iscrivere il team", esito.getMessaggio());
         assertTrue(hackathon.getTeam().isEmpty());
+        verifyNoInteractions(hackathonPersistence);
     }
 
     @Test
     void notificaIMemberDopoLIscrizione() {
+        stubIscrizioneValida();
         AtomicInteger notifiche = new AtomicInteger();
         team.subscribe(context -> notifiche.incrementAndGet());
 
@@ -166,11 +200,17 @@ class IscriviTeamHandlerTest {
         altroMentore.setId(12);
 
         Hackathon altroHackathon = new Hackathon();
+        altroHackathon.setId(2);
         altroHackathon.impostaNome("Altro Hackathon");
         altroHackathon.impostaStato(StatoHackathon.ISCRIZIONE);
         altroHackathon.impostaScadenzaIscrizioni(LocalDateTime.now().plusDays(1));
         altroHackathon.impostaStaff(organizzatoreSpia, altroGiudice, List.of(altroMentore));
-        hackathonPersistence.salvaHackathon(altroHackathon);
+
+        when(teamPersistence.ottieniTeamMemberByUtente(utente.getId())).thenReturn(leader);
+        when(hackathonPersistence.ottieniHackathon(altroHackathon.getId()))
+                .thenReturn(altroHackathon);
+        when(teamPersistence.isTeamPartecipante(team.getId(), altroHackathon.getId()))
+                .thenReturn(false);
 
         EsitoDTO esito = handler.iscriviTeam(altroHackathon.getId(), utente.getId());
 
@@ -184,12 +224,21 @@ class IscriviTeamHandlerTest {
 
     @Test
     void laBoundaryDelegaAllHandler() {
+        stubIscrizioneValida();
         IIscriviTeam boundary = new IIscriviTeam(handler);
 
         EsitoDTO esito = boundary.iscriviTeam(hackathon.getId(), utente.getId());
 
         assertTrue(esito.isSuccesso());
         assertTrue(hackathon.getTeam().contains(team));
+        verify(hackathonPersistence).aggiornaHackathon(hackathon);
+    }
+
+    private void stubIscrizioneValida() {
+        when(teamPersistence.ottieniTeamMemberByUtente(utente.getId())).thenReturn(leader);
+        when(hackathonPersistence.ottieniHackathon(hackathon.getId())).thenReturn(hackathon);
+        when(teamPersistence.isTeamPartecipante(team.getId(), hackathon.getId()))
+                .thenReturn(false);
     }
 
     private static class OrganizzatoreSpia extends Organizzatore {
