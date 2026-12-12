@@ -56,6 +56,7 @@ public class ModificaStatoHackathonHandler {
             return new EsitoDTO(false, "Operazione non valida");
         }
 
+        hackathonPersistence.aggiornaHackathon(hackathon);
         hackathon.notifyAggiornamentoStato();
         return new EsitoDTO(true, "Stato dell'hackathon aggiornato");
     }

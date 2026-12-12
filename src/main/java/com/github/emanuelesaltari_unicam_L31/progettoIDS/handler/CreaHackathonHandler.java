@@ -1,15 +1,11 @@
 package com.github.emanuelesaltari_unicam_L31.progettoIDS.handler;
 
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.dto.EsitoDTO;
-import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Giudice;
+import com.github.emanuelesaltari_unicam_L31.progettoIDS.dto.HackathonDTO;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Hackathon;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Mentore;
-import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Organizzatore;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.StatoHackathon;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.HackathonPersistence;
-
-import java.time.LocalDateTime;
-import java.util.List;
 
 public class CreaHackathonHandler {
 
@@ -19,67 +15,55 @@ public class CreaHackathonHandler {
         this.hackathonPersistence = hackathonPersistence;
     }
 
-    public EsitoDTO creaHackathon(String nome,
-                                  String regolamento,
-                                  LocalDateTime scadenzaIscrizioni,
-                                  LocalDateTime dataInizio,
-                                  LocalDateTime dataFine,
-                                  String luogo,
-                                  double premioDenaro,
-                                  int dimensioneTeam,
-                                  Organizzatore organizzatore,
-                                  Giudice giudice,
-                                  List<Mentore> mentori) {
-        if (!checkHackathon(nome, regolamento, scadenzaIscrizioni, dataInizio, dataFine,
-                luogo, premioDenaro, dimensioneTeam, organizzatore, giudice, mentori)) {
+    public EsitoDTO creaHackathon(HackathonDTO hackathonDTO) {
+        if (!checkHackathon(hackathonDTO)) {
             return new EsitoDTO(false, "Dati dell'hackathon non validi");
         }
 
         Hackathon hackathon = new Hackathon();
         hackathon.impostaStato(StatoHackathon.ISCRIZIONE);
-        hackathon.impostaStaff(organizzatore, giudice, mentori);
-        hackathon.impostaNome(nome);
-        hackathon.impostaRegole(regolamento);
-        hackathon.impostaLuogo(luogo);
-        hackathon.impostaScadenzaIscrizioni(scadenzaIscrizioni);
-        hackathon.impostaInizioFine(dataInizio, dataFine);
-        hackathon.impostaPremio(premioDenaro);
-        hackathon.impostaDimensioneTeam(dimensioneTeam);
+        hackathon.impostaStaff(hackathonDTO.getOrganizzatore(), hackathonDTO.getGiudice(),
+                hackathonDTO.getMentori());
+        hackathon.impostaNome(hackathonDTO.getNome());
+        hackathon.impostaRegole(hackathonDTO.getRegolamento());
+        hackathon.impostaLuogo(hackathonDTO.getLuogo());
+        hackathon.impostaScadenzaIscrizioni(hackathonDTO.getScadenzaIscrizioni());
+        hackathon.impostaInizioFine(hackathonDTO.getDataInizio(), hackathonDTO.getDataFine());
+        hackathon.impostaPremio(hackathonDTO.getPremioDenaro());
+        hackathon.impostaDimensioneTeam(hackathonDTO.getDimensioneTeam());
 
         hackathonPersistence.salvaHackathon(hackathon);
         return new EsitoDTO(true, "Hackathon creato");
     }
 
-    private boolean checkHackathon(String nome,
-                                   String regolamento,
-                                   LocalDateTime scadenzaIscrizioni,
-                                   LocalDateTime dataInizio,
-                                   LocalDateTime dataFine,
-                                   String luogo,
-                                   double premioDenaro,
-                                   int dimensioneTeam,
-                                   Organizzatore organizzatore,
-                                   Giudice giudice,
-                                   List<Mentore> mentori) {
-        if (isBlank(nome) || isBlank(regolamento) || isBlank(luogo)) {
+    private boolean checkHackathon(HackathonDTO hackathonDTO) {
+        if (hackathonDTO == null) {
             return false;
         }
-        if (scadenzaIscrizioni == null || dataInizio == null || dataFine == null) {
+        if (isBlank(hackathonDTO.getNome())
+                || isBlank(hackathonDTO.getRegolamento())
+                || isBlank(hackathonDTO.getLuogo())) {
             return false;
         }
-        if (scadenzaIscrizioni.isAfter(dataInizio) || !dataInizio.isBefore(dataFine)) {
+        if (hackathonDTO.getScadenzaIscrizioni() == null
+                || hackathonDTO.getDataInizio() == null
+                || hackathonDTO.getDataFine() == null) {
             return false;
         }
-        if (premioDenaro < 0 || dimensioneTeam < 1) {
+        if (hackathonDTO.getScadenzaIscrizioni().isAfter(hackathonDTO.getDataInizio())
+                || !hackathonDTO.getDataInizio().isBefore(hackathonDTO.getDataFine())) {
             return false;
         }
-        if (organizzatore == null || giudice == null) {
+        if (hackathonDTO.getPremioDenaro() < 0 || hackathonDTO.getDimensioneTeam() < 1) {
             return false;
         }
-        if (mentori == null || mentori.isEmpty()) {
+        if (hackathonDTO.getOrganizzatore() == null || hackathonDTO.getGiudice() == null) {
             return false;
         }
-        for (Mentore mentore : mentori) {
+        if (hackathonDTO.getMentori() == null || hackathonDTO.getMentori().isEmpty()) {
+            return false;
+        }
+        for (Mentore mentore : hackathonDTO.getMentori()) {
             if (mentore == null || isBlank(mentore.getUsername())) {
                 return false;
             }

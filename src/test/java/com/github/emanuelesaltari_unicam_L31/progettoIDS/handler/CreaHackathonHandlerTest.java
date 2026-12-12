@@ -1,6 +1,8 @@
 package com.github.emanuelesaltari_unicam_L31.progettoIDS.handler;
 
+import com.github.emanuelesaltari_unicam_L31.progettoIDS.boundary.ICreaHackathon;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.dto.EsitoDTO;
+import com.github.emanuelesaltari_unicam_L31.progettoIDS.dto.HackathonDTO;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Giudice;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Hackathon;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Mentore;
@@ -73,6 +75,20 @@ class CreaHackathonHandlerTest {
         assertTrue(hackathon.getMentori().contains(mentore));
         assertTrue(organizzatore.getHackathon().contains(hackathon));
         assertTrue(mentore.getHackathon().contains(hackathon));
+    }
+
+    @Test
+    void laBoundaryDelegaAllHandler() {
+        ICreaHackathon boundary = new ICreaHackathon(handler);
+        HackathonDTO hackathonDTO = new HackathonDTO(
+                "Hackathon Universitario", "Regolamento ufficiale",
+                scadenzaIscrizioni, dataInizio, dataFine, "Camerino",
+                1500.0, 4, organizzatore, giudice, List.of(mentore));
+
+        EsitoDTO esito = boundary.creaHackathon(hackathonDTO);
+
+        assertTrue(esito.isSuccesso());
+        verify(persistence).salvaHackathon(any(Hackathon.class));
     }
 
     @Test
@@ -156,7 +172,9 @@ class CreaHackathonHandlerTest {
                          Organizzatore organizzatore,
                          Giudice giudice,
                          List<Mentore> mentori) {
-        return handler.creaHackathon(nome, regolamento, scadenza, inizio, fine, luogo,
+        HackathonDTO hackathonDTO = new HackathonDTO(
+                nome, regolamento, scadenza, inizio, fine, luogo,
                 premio, dimensioneTeam, organizzatore, giudice, mentori);
+        return handler.creaHackathon(hackathonDTO);
     }
 }

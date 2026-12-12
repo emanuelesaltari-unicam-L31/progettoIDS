@@ -21,6 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -79,6 +82,7 @@ class ModificaStatoHackathonHandlerTest {
         assertEquals("Stato dell'hackathon aggiornato", esito.getMessaggio());
         assertEquals(StatoHackathon.CORSO, hackathon.getStato());
         assertEquals(1, notifiche.get());
+        verify(persistence).aggiornaHackathon(hackathon);
     }
 
     @Test
@@ -93,6 +97,7 @@ class ModificaStatoHackathonHandlerTest {
         assertEquals("Hackathon già concluso", esito.getMessaggio());
         assertEquals(StatoHackathon.CONCLUSO, hackathon.getStato());
         assertEquals(0, notifiche.get());
+        verify(persistence, never()).aggiornaHackathon(any());
     }
 
     @Test

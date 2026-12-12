@@ -68,6 +68,7 @@ public class AggiungiMentoreHandler {
         for (Mentore mentore : validati) {
             hackathonSelezionato.aggiungiMentore(mentore);
         }
+        hackathonPersistence.aggiornaHackathon(hackathonSelezionato);
 
         hackathonSelezionato.notifyAggiuntaMentore(validati);
         return new EsitoDTO(true, "Mentori aggiunti all'hackathon");
