@@ -171,8 +171,15 @@ class JpaMappingTest {
         Hackathon hackathon = salvaHackathon("Hackathon Supporto");
         Mentore mentore = new Mentore("mentore", "password");
         entityManager.persist(mentore);
-        RichiestaSupporto richiesta = new RichiestaSupporto("Serve aiuto", team, hackathon);
+        Utente utente = salvaUtente("mittente@test.it");
+        TeamMember mittente = new TeamMember();
+        mittente.setUtenteRiferito(utente);
+        mittente.compila(utente.getId(), false);
+        entityManager.persist(mittente);
+        RichiestaSupporto richiesta = new RichiestaSupporto();
+        richiesta.compila("Serve aiuto", team, hackathon, mittente);
         richiesta.setMentore(mentore);
+        richiesta.setCallAccettata(true);
         richiestaSupportoPersistence.saveAndFlush(richiesta);
 
         assertEquals(1, richiestaSupportoPersistence.ottieniRichiesteSupporto(
@@ -181,6 +188,8 @@ class JpaMappingTest {
                 .ottieniRichiestaSupporto(richiesta.getId());
         assertEquals("Serve aiuto", caricata.getMessaggio());
         assertEquals(mentore.getId(), caricata.getMentore().getId());
+        assertEquals(mittente.getId(), caricata.getMittente().getId());
+        assertTrue(caricata.isCallAccettata());
     }
 
     @Test

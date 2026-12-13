@@ -24,6 +24,10 @@ public class RichiestaSupporto {
     @ManyToOne
     @JoinColumn(name = "mentore_id")
     private Mentore mentore;
+    @ManyToOne
+    @JoinColumn(name = "mittente_id")
+    private TeamMember mittente;
+    private boolean callAccettata;
 
     public RichiestaSupporto() {
     }
@@ -68,5 +72,24 @@ public class RichiestaSupporto {
 
     public void setMentore(Mentore mentore) {
         this.mentore = mentore;
+    }
+
+    public TeamMember getMittente() {
+        return mittente;
+    }
+
+    public void compila(String messaggio, Team team, Hackathon hackathon, TeamMember mittente) {
+        this.messaggio = messaggio;
+        this.team = team;
+        this.hackathon = hackathon;
+        this.mittente = mittente;
+    }
+
+    public boolean isCallAccettata() {
+        return callAccettata;
+    }
+
+    public void setCallAccettata(boolean callAccettata) {
+        this.callAccettata = callAccettata;
     }
 }
