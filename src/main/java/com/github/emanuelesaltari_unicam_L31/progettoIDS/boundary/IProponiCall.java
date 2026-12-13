@@ -11,7 +11,7 @@ public class IProponiCall {
         this.handler = handler;
     }
 
-    public EsitoDTO proponiCall(int idRichiestaSupporto, String slot) {
-        return handler.proponiCall(idRichiestaSupporto, slot);
+    public EsitoDTO proponiCall(int idRichiestaSupporto, String slot, int idMentore) {
+        return handler.proponiCall(idRichiestaSupporto, slot, idMentore);
     }
 }

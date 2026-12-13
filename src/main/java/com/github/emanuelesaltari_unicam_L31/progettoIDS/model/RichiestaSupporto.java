@@ -21,6 +21,9 @@ public class RichiestaSupporto {
     @ManyToOne
     @JoinColumn(name = "hackathon_id")
     private Hackathon hackathon;
+    @ManyToOne
+    @JoinColumn(name = "mentore_id")
+    private Mentore mentore;
 
     public RichiestaSupporto() {
     }
@@ -57,5 +60,13 @@ public class RichiestaSupporto {
 
     public void setIdCall(String idCall) {
         this.idCall = idCall;
+    }
+
+    public Mentore getMentore() {
+        return mentore;
+    }
+
+    public void setMentore(Mentore mentore) {
+        this.mentore = mentore;
     }
 }

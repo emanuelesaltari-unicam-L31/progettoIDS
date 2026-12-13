@@ -2,6 +2,7 @@ package com.github.emanuelesaltari_unicam_L31.progettoIDS.handler;
 
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.adapter.CalendarGateway;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.dto.EsitoDTO;
+import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Mentore;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.RichiestaSupporto;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Team;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.RichiestaSupportoPersistence;
@@ -21,7 +22,7 @@ public class ProponiCallHandler {
         this.calendarGateway = calendarGateway;
     }
 
-    public EsitoDTO proponiCall(int idRichiestaSupporto, String slot) {
+    public EsitoDTO proponiCall(int idRichiestaSupporto, String slot, int idMentore) {
         if (slot == null || slot.isBlank()) {
             return new EsitoDTO(false, "Slot non valido");
         }
@@ -35,12 +36,26 @@ public class ProponiCallHandler {
             return new EsitoDTO(false, "Team non trovato");
         }
 
+        Mentore mentore = null;
+        if (richiesta.getHackathon() != null) {
+            for (Mentore candidato : richiesta.getHackathon().getMentori()) {
+                if (candidato != null && candidato.getId() == idMentore) {
+                    mentore = candidato;
+                    break;
+                }
+            }
+        }
+        if (mentore == null) {
+            return new EsitoDTO(false, "Mentore non trovato");
+        }
+
         String idCall = calendarGateway.prenotaSlot(richiesta, slot);
         if (idCall == null || idCall.isBlank()) {
             return new EsitoDTO(false, "Slot non disponibile");
         }
 
         richiesta.setIdCall(idCall);
+        richiesta.setMentore(mentore);
         richiestaSupportoPersistence.aggiornaRichiestaSupporto(richiesta);
 
         Team team = teamPersistence.ottieniTeam(richiesta.getTeam().getId());
