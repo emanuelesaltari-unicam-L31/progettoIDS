@@ -167,6 +167,10 @@ public class Team implements Subscriber {
         notifica(hackathon);
     }
 
+    public void notifyRimozione(Hackathon hackathon) {
+        notifica(hackathon);
+    }
+
     public void notificaPropostaCall(RichiestaSupporto richiestaSupporto) {
         if (richiestaSupporto != null && !proposteCall.contains(richiestaSupporto)) {
             proposteCall.add(richiestaSupporto);

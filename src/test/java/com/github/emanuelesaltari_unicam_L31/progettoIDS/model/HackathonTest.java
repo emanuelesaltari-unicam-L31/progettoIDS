@@ -78,6 +78,23 @@ class HackathonTest {
     }
 
     @Test
+    void rimuoviTeamRimuoveIlTeamDallHackathon() {
+        Team team = new Team("Team Alpha");
+        hackathon.aggiungiTeam(team);
+
+        hackathon.rimuoviTeam(team);
+
+        assertFalse(hackathon.getTeam().contains(team));
+    }
+
+    @Test
+    void rimuoviTeamNonFallisceConTeamNullo() {
+        hackathon.rimuoviTeam(null);
+
+        assertTrue(hackathon.getTeam().isEmpty());
+    }
+
+    @Test
     void notifySubscribersNotificaTuttiGliIscritti() {
         AtomicInteger notifiche = new AtomicInteger();
         Subscriber subscriber = context -> notifiche.incrementAndGet();

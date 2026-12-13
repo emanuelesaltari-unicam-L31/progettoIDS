@@ -135,6 +135,12 @@ public class Hackathon {
         }
     }
 
+    public void rimuoviTeam(Team team) {
+        if (team != null) {
+            this.team.remove(team);
+        }
+    }
+
     public Team getTeamVincitore() {
         return teamVincitore;
     }
