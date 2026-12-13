@@ -100,6 +100,20 @@ class AccettaInvitoHandlerTest {
     }
 
     @Test
+    void invitoDiUnAltroUtenteNonAggiungeMember() {
+        when(invitoPersistence.ottieniInvito(invito.getId())).thenReturn(invito);
+
+        EsitoDTO esito = handler.accettaInvito(invito.getId(), 999);
+
+        assertFalse(esito.isSuccesso());
+        assertEquals("Invito non valido per l'utente", esito.getMessaggio());
+        verifyNoInteractions(teamPersistence);
+        verify(invitoPersistence, never()).delete(any());
+        assertTrue(team.getInviti().contains(invito));
+        assertEquals(1, team.getMembers().size());
+    }
+
+    @Test
     void utenteGiaInUnTeamNonPuoAccettare() {
         Team altroTeam = new Team("Team Beta");
         TeamMember membroEsistente = new TeamMember();

@@ -24,6 +24,10 @@ public class AccettaInvitoHandler {
             return new EsitoDTO(false, "Invito non trovato");
         }
 
+        if (invito.getUtente() == null || invito.getUtente().getId() != idUtente) {
+            return new EsitoDTO(false, "Invito non valido per l'utente");
+        }
+
         if (teamPersistence.ottieniTeamMemberByUtente(idUtente) != null) {
             return new EsitoDTO(false, "Non puoi partecipare a più team");
         }
