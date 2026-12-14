@@ -214,6 +214,8 @@ class JpaMappingTest {
                 hackathon.getId(), team.getId());
         assertNotNull(caricata);
         assertEquals("Violazione", caricata.getMotivazione());
+        assertEquals(1, segnalazioneTeamPersistence.ottieniSegnalazioni(
+                hackathon.getId()).size());
     }
 
     @Test
