@@ -13,4 +13,8 @@ public class CalendarService {
         }
         return "CALL-" + System.nanoTime();
     }
+
+    public boolean confirmAppointment(Object dati) {
+        return dati != null;
+    }
 }

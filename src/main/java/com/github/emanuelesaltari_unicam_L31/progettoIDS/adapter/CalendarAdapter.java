@@ -30,4 +30,18 @@ public class CalendarAdapter implements CalendarGateway {
         dati.put("slot", slot);
         return calendarService.bookAppointment(dati);
     }
+
+    @Override
+    public boolean confermaSlot(RichiestaSupporto richiestaSupporto) {
+        Map<String, Object> dati = new HashMap<>();
+        dati.put("team", richiestaSupporto.getTeam() == null
+                ? null
+                : richiestaSupporto.getTeam().getNome());
+        dati.put("hackathon", richiestaSupporto.getHackathon() == null
+                ? null
+                : richiestaSupporto.getHackathon().getNome());
+        dati.put("messaggio", richiestaSupporto.getMessaggio());
+        dati.put("idCall", richiestaSupporto.getIdCall());
+        return calendarService.confirmAppointment(dati);
+    }
 }
