@@ -166,6 +166,27 @@ class JpaMappingTest {
     }
 
     @Test
+    void eliminaSottomissioniByTeamHackathonRimuoveSoloQuelleCorrispondenti() {
+        Team team = salvaTeam("Team Sottomissione");
+        Team altroTeam = salvaTeam("Altro Team");
+        Hackathon hackathon = salvaHackathon("Hackathon Sottomissione");
+        Sottomissione daEliminare = new Sottomissione("Da eliminare", team, hackathon);
+        Sottomissione daMantenere = new Sottomissione("Da mantenere", altroTeam, hackathon);
+        sottomissionePersistence.salvaSottomissione(daEliminare);
+        sottomissionePersistence.salvaSottomissione(daMantenere);
+        entityManager.flush();
+
+        sottomissionePersistence.eliminaSottomissioniByTeamHackathon(
+                team.getId(), hackathon.getId());
+        entityManager.flush();
+        entityManager.clear();
+
+        assertTrue(sottomissionePersistence.ottieniSottomissioni(hackathon.getId()).size() == 1);
+        assertEquals("Da mantenere",
+                sottomissionePersistence.ottieniSottomissioni(hackathon.getId()).get(0).getDati());
+    }
+
+    @Test
     void ottieniTuttiHackathonRestituisceGliHackathonSalvati() {
         salvaHackathon("Hackathon Universitario");
         salvaHackathon("Altro Hackathon");
