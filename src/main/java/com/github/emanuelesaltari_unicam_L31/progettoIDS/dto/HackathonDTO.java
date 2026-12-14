@@ -28,6 +28,14 @@ public class HackathonDTO {
     }
 
     public HackathonDTO(String nome,
+                        StatoHackathon stato,
+                        LocalDateTime dataInizio,
+                        LocalDateTime dataFine,
+                        String luogo) {
+        this(nome, stato, null, null, dataInizio, dataFine, luogo, 0, 0, null, null, List.of());
+    }
+
+    public HackathonDTO(String nome,
                         String regolamento,
                         LocalDateTime scadenzaIscrizioni,
                         LocalDateTime dataInizio,
