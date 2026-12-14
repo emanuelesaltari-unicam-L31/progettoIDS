@@ -166,6 +166,14 @@ class JpaMappingTest {
     }
 
     @Test
+    void ottieniTuttiHackathonRestituisceGliHackathonSalvati() {
+        salvaHackathon("Hackathon Universitario");
+        salvaHackathon("Altro Hackathon");
+
+        assertEquals(2, hackathonPersistence.ottieniTuttiHackathon().size());
+    }
+
+    @Test
     void richiestaSupportoSalvataERecuperata() {
         Team team = salvaTeam("Team Supporto");
         Hackathon hackathon = salvaHackathon("Hackathon Supporto");
@@ -180,7 +188,8 @@ class JpaMappingTest {
         richiesta.compila("Serve aiuto", team, hackathon, mittente);
         richiesta.setMentore(mentore);
         richiesta.setCallAccettata(true);
-        richiestaSupportoPersistence.saveAndFlush(richiesta);
+        richiestaSupportoPersistence.salvaRichiestaSupporto(richiesta);
+        entityManager.flush();
 
         assertEquals(1, richiestaSupportoPersistence.ottieniRichiesteSupporto(
                 hackathon.getId()).size());

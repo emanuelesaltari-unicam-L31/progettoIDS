@@ -15,6 +15,10 @@ public interface RichiestaSupportoPersistence extends JpaRepository<RichiestaSup
     @Query("select r from RichiestaSupporto r where r.hackathon.id = ?1")
     List<RichiestaSupporto> ottieniRichiesteSupporto(int idHackathon);
 
+    default void salvaRichiestaSupporto(RichiestaSupporto richiestaSupporto) {
+        save(richiestaSupporto);
+    }
+
     default void aggiornaRichiestaSupporto(RichiestaSupporto richiestaSupporto) {
         save(richiestaSupporto);
     }

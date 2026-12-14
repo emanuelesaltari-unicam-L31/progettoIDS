@@ -17,6 +17,10 @@ public interface HackathonPersistence extends JpaRepository<Hackathon, Integer> 
         return findById(idHackathon).orElse(null);
     }
 
+    default List<Hackathon> ottieniTuttiHackathon() {
+        return findAll();
+    }
+
     default List<Hackathon> getHackathonStaff(Staff staff) {
         return getHackathonStaffById(staff.getId());
     }
