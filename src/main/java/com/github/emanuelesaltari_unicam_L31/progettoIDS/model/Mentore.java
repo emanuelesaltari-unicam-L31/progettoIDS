@@ -13,4 +13,8 @@ public class Mentore extends Staff {
     public Mentore(String username, String password) {
         super(username, password);
     }
+
+    public void notificaAccettazioneCall(RichiestaSupporto richiestaSupporto) {
+        // Notifica diretta al Mentore proponente; il contesto non è Hackathon.
+    }
 }
