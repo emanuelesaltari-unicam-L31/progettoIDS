@@ -1,5 +1,7 @@
 package com.github.emanuelesaltari_unicam_L31.progettoIDS.handler;
 
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.stereotype.Service;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.adapter.CalendarGateway;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.dto.EsitoDTO;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Mentore;
@@ -8,6 +10,8 @@ import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.TeamMember;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.RichiestaSupportoPersistence;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.TeamPersistence;
 
+@Service
+@Transactional
 public class AccettaCallHandler {
 
     private final TeamPersistence teamPersistence;

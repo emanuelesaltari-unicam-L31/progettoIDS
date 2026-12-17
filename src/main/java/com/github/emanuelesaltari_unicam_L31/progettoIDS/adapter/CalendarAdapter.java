@@ -1,5 +1,6 @@
 package com.github.emanuelesaltari_unicam_L31.progettoIDS.adapter;
 
+import org.springframework.stereotype.Component;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.RichiestaSupporto;
 
 import java.util.HashMap;
@@ -9,6 +10,7 @@ import java.util.Map;
  * Adapter verso il mockup del sistema Calendar esterno.
  * Traduce RichiestaSupporto e slot nel payload atteso da CalendarService.
  */
+@Component
 public class CalendarAdapter implements CalendarGateway {
 
     private final CalendarService calendarService;

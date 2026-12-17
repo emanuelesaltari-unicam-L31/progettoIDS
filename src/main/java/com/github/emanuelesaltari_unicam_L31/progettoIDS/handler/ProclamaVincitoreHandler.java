@@ -1,5 +1,7 @@
 package com.github.emanuelesaltari_unicam_L31.progettoIDS.handler;
 
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.stereotype.Service;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.adapter.PaymentGateway;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.dto.EsitoDTO;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Hackathon;
@@ -8,6 +10,8 @@ import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Team;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.HackathonPersistence;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.TeamPersistence;
 
+@Service
+@Transactional
 public class ProclamaVincitoreHandler {
 
     private final HackathonPersistence hackathonPersistence;

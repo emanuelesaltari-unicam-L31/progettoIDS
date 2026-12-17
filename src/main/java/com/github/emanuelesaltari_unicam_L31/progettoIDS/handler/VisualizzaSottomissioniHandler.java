@@ -1,5 +1,7 @@
 package com.github.emanuelesaltari_unicam_L31.progettoIDS.handler;
 
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.stereotype.Service;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.dto.SottomissioneDTO;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Sottomissione;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.HackathonPersistence;
@@ -8,6 +10,8 @@ import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.Sottomissio
 import java.util.ArrayList;
 import java.util.List;
 
+@Service
+@Transactional
 public class VisualizzaSottomissioniHandler {
 
     private final HackathonPersistence hackathonPersistence;

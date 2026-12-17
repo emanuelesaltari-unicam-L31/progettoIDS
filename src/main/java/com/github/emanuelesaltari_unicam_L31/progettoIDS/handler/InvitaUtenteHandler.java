@@ -1,5 +1,7 @@
 package com.github.emanuelesaltari_unicam_L31.progettoIDS.handler;
 
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.stereotype.Service;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.dto.EsitoDTO;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Invito;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Team;
@@ -9,6 +11,8 @@ import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.InvitoPersi
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.TeamPersistence;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.UtentePersistence;
 
+@Service
+@Transactional
 public class InvitaUtenteHandler {
 
     private final UtentePersistence utentePersistence;

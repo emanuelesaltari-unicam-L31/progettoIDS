@@ -1,5 +1,6 @@
 package com.github.emanuelesaltari_unicam_L31.progettoIDS.adapter;
 
+import org.springframework.stereotype.Component;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Team;
 
 import java.util.HashMap;
@@ -9,6 +10,7 @@ import java.util.Map;
  * Adapter verso il mockup del sistema di pagamento esterno.
  * Traduce Team e premio nel payload atteso da PaymentService.
  */
+@Component
 public class PaymentAdapter implements PaymentGateway {
 
     private final PaymentService paymentService;

@@ -1,5 +1,7 @@
 package com.github.emanuelesaltari_unicam_L31.progettoIDS.handler;
 
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.stereotype.Service;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.dto.SegnalazioneTeamDTO;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Organizzatore;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.SegnalazioneTeam;
@@ -9,6 +11,8 @@ import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.Segnalazion
 import java.util.ArrayList;
 import java.util.List;
 
+@Service
+@Transactional
 public class VisualizzaSegnalazioniHandler {
 
     private final HackathonPersistence hackathonPersistence;

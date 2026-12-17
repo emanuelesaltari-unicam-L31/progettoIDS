@@ -1,5 +1,7 @@
 package com.github.emanuelesaltari_unicam_L31.progettoIDS.handler;
 
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.stereotype.Service;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.dto.EsitoDTO;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Hackathon;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.StatoHackathon;
@@ -10,6 +12,8 @@ import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.TeamPersist
 
 import java.time.LocalDateTime;
 
+@Service
+@Transactional
 public class IscriviTeamHandler {
 
     private final TeamPersistence teamPersistence;

@@ -1,5 +1,7 @@
 package com.github.emanuelesaltari_unicam_L31.progettoIDS.handler;
 
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.stereotype.Service;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.dto.InvitoDTO;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.model.Invito;
 import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.InvitoPersistence;
@@ -7,6 +9,8 @@ import com.github.emanuelesaltari_unicam_L31.progettoIDS.persistence.InvitoPersi
 import java.util.ArrayList;
 import java.util.List;
 
+@Service
+@Transactional
 public class VisualizzaInvitiHandler {
 
     private final InvitoPersistence invitoPersistence;
